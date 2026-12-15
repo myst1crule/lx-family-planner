@@ -12,6 +12,7 @@ import {
   registerHomeAssistantBridgeRoutes
 } from './homeAssistantBridge.js';
 import { forkMessage } from './messages.js';
+import { createTabletService } from './tablet.js';
 import { createTodoistSync, registerTodoistRoutes } from './todoist.js';
 import { createWebhookService, registerWebhookRoutes } from './webhooks.js';
 
@@ -55,6 +56,7 @@ export function createForkIntegrations({
     fetchImpl
   });
   const apiTokenMiddleware = createApiTokenMiddleware();
+  const tablet = createTabletService();
   const unsubscribers = [];
   const timers = [];
 
@@ -81,6 +83,7 @@ export function createForkIntegrations({
     registerHomeAssistantBridgeRoutes(app, { ...deps, bridge: homeAssistant });
     registerTodoistRoutes(app, { ...deps, todoist });
     registerGoogleCalendarRoutes(app, { ...deps, google });
+    tablet.registerRoutes(app, deps);
 
     app.get('/api/fork/v1/summary', requireAuth, (req, res) => {
       const { resources } = getBootstrap(req.session.familyId);
@@ -171,6 +174,7 @@ export function createForkIntegrations({
     webhooks,
     homeAssistant,
     todoist,
-    google
+    google,
+    tablet
   };
 }

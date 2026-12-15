@@ -13,7 +13,7 @@ const MESSAGES = {
     webhookTargetBlocked: 'This webhook address points to a blocked network address.',
     webhookNotFound: 'This webhook does not exist.',
     webhookLimit: 'A family can have at most 10 webhooks.',
-    homeAssistantMissing: 'Connect Home Assistant first (Parent center → Home Assistant).',
+    homeAssistantMissing: 'Connect Home Assistant first (Parent Hub → Home Assistant).',
     todoistTokenRequired: 'Paste your Todoist API token.',
     todoistNotConnected: 'Todoist is not connected.',
     todoistRejected: 'Todoist rejected the API token.',
@@ -31,7 +31,9 @@ const MESSAGES = {
     googleNoRefreshToken: 'Google did not return a refresh token. Remove LX Family from your Google account permissions and connect again.',
     googleCalendarRequired: 'Choose at least one calendar.',
     notifyTitleRequired: 'A notification needs a title.',
-    syncAlreadyRunning: 'A sync is already running.'
+    syncAlreadyRunning: 'A sync is already running.',
+    tabletUnlockWrong: 'That is not a parent PIN or the family password.',
+    tabletUnlockLocked: 'Too many wrong attempts. Please wait a minute.'
   },
   de: {
     adultRequired: 'Nur ein Erwachsenenprofil kann diese Einstellung ändern.',
@@ -63,7 +65,9 @@ const MESSAGES = {
     googleNoRefreshToken: 'Google hat kein Aktualisierungstoken geliefert. Entferne LX Family in deinen Google-Kontoberechtigungen und verbinde neu.',
     googleCalendarRequired: 'Wähle mindestens einen Kalender aus.',
     notifyTitleRequired: 'Eine Benachrichtigung braucht einen Titel.',
-    syncAlreadyRunning: 'Es läuft bereits ein Abgleich.'
+    syncAlreadyRunning: 'Es läuft bereits ein Abgleich.',
+    tabletUnlockWrong: 'Das ist weder eine Eltern-PIN noch das Familienpasswort.',
+    tabletUnlockLocked: 'Zu viele falsche Versuche. Bitte eine Minute warten.'
   }
 };
 

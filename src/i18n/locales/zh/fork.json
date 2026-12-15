@@ -7,7 +7,8 @@
       "automation": "API & webhooks",
       "homeAssistant": "Home Assistant sensors",
       "todoist": "Todoist",
-      "google": "Google Calendar"
+      "google": "Google Calendar",
+      "tablet": "Tablet"
     }
   },
   "common": {
@@ -110,7 +111,7 @@
   "ha": {
     "intro": "Publishes family data as sensors in Home Assistant ({{host}}) and fires the lx_family_event event on changes. Uses the Home Assistant connection from the Home Assistant panel.",
     "missingTitle": "Connect Home Assistant first",
-    "missingBody": "Set up the address and access token in the Home Assistant panel of the Parent center. These sensors use that connection.",
+    "missingBody": "Set up the address and access token in the Home Assistant panel of the Parent Hub. These sensors use that connection.",
     "enabled": "Publish to Home Assistant",
     "enable": "Turn on",
     "prefix": "Entity prefix",
@@ -214,6 +215,109 @@
       "care": "个人护理和健康",
       "pets": "宠物用品",
       "diyGarden": "DIY 和园艺"
+    }
+  },
+  "tablet": {
+    "kicker": "Tablet mode",
+    "close": "Close",
+    "cancel": "Cancel",
+    "denied": {
+      "title": "Switched off on this tablet",
+      "checkTasks": "Checking off tasks is switched off here.",
+      "checkShopping": "Ticking off shopping items is switched off here.",
+      "addShopping": "Adding to the shopping list is switched off here.",
+      "addEvents": "Adding events is switched off here."
+    },
+    "guard": {
+      "title": {
+        "exit": "Leave tablet mode?",
+        "settings": "Open tablet settings"
+      },
+      "pinIntro": "Enter a parent's PIN or the family password.",
+      "pinLabel": "PIN or family password",
+      "unlock": "Unlock",
+      "wrong": "That is not a parent PIN or the family password.",
+      "locked": "Too many wrong attempts. Wait a minute and try again.",
+      "unreachable": "The server could not be reached. Try again in a moment.",
+      "holdIntro": "Press and hold the button for 3 seconds.",
+      "hold": "Hold for 3 seconds"
+    },
+    "settings": {
+      "title": "Tablet settings",
+      "deviceNote": "These settings belong to this device, not to a profile. They stay when someone switches profile or signs in again.",
+      "leaving": "Lock for leaving tablet mode and for these settings",
+      "leavingWall": "Lock for these settings",
+      "guard": {
+        "hold": {
+          "label": "Hold for 3 seconds",
+          "hint": "Stops accidental taps. Anyone who knows the trick gets through."
+        },
+        "pin": {
+          "label": "Parent PIN or family password",
+          "hint": "Only someone who knows a parent's PIN or the family password gets through."
+        },
+        "none": {
+          "label": "No lock",
+          "hint": "One tap is enough."
+        }
+      },
+      "noParentPin": "No parent profile has a PIN yet, so the family password unlocks this tablet. A parent can set a PIN in their own profile.",
+      "allowed": "What may be changed on this tablet",
+      "wallNote": "This is a wall-display profile. A parent decides what it may change: Parent Hub → Integrations & automation → Tablet.",
+      "sections": "Sections on this tablet",
+      "sectionsHint": "Only ticked sections can be opened here. The home screen is always there.",
+      "display": "Screen",
+      "scale": "Text and button size",
+      "idle": "Go back to the home screen",
+      "idleMinutes_one": "after {{count}} minute without a touch",
+      "idleMinutes_other": "after {{count}} minutes without a touch",
+      "idleNever": "never",
+      "keepAwake": "Keep the screen on",
+      "keepAwakeHint": "The tablet does not go to sleep while tablet mode is showing.",
+      "keepAwakeUnavailable": "Not available here. It needs a current browser and an https:// address.",
+      "switchProfile": "Switch profile",
+      "leave": "Leave tablet mode",
+      "done": "Done"
+    },
+    "permissions": {
+      "checkTasks": "Check off tasks",
+      "checkShopping": "Tick off shopping items",
+      "addShopping": "Add to the shopping list",
+      "addEvents": "Add events"
+    },
+    "addShopping": {
+      "title": "Add to the shopping list",
+      "name": "What is needed?",
+      "namePlaceholder": "e.g. milk",
+      "quantity": "Amount (optional)",
+      "quantityPlaceholder": "e.g. 2 l",
+      "add": "Add",
+      "again": "Buy again",
+      "added": "Added: {{items}}",
+      "alreadyTitle": "Already on the list",
+      "alreadyMessage": "{{name}} is already on the shopping list."
+    },
+    "dock": {
+      "aria": "Tablet sections",
+      "home": "Home",
+      "addShopping": "Add to list",
+      "tablet": "Tablet",
+      "tabletTitle": "Tablet settings and leaving tablet mode"
+    },
+    "admin": {
+      "intro": "Tablet mode turns a device into a family display. Every section opens in the tablet layout with large buttons along the bottom, and the device stays in tablet mode until someone leaves it on purpose.",
+      "wallTitle": "Wall-display profile",
+      "wallIntro": "A wall-display profile is always in tablet mode. It can only look, plus what you allow here. The server enforces these limits.",
+      "hints": {
+        "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
+        "checkShopping": "Tick items off while shopping or unpacking.",
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+      },
+      "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
+      "deviceTitle": "This device",
+      "deviceIntro": "Start tablet mode with the tablet button in the top bar. The lock button at the right end of the bottom bar opens that device's settings: how to leave tablet mode, what may be changed, which sections appear, text size and keeping the screen on.",
+      "deviceOn": "Tablet mode is on",
+      "deviceStart": "Start tablet mode on this device"
     }
   }
 }

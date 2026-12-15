@@ -42,6 +42,7 @@ import OrderedDashboardGrid, {
   DashboardWidget
 } from './OrderedDashboardGrid';
 import HomeAssistantWidget from './HomeAssistantWidget';
+import { useForkTabletView } from '../../fork/tablet/tabletHooks'; // fork
 import {
   DEFAULT_FAMILY_AVATAR,
   handleImgError
@@ -191,6 +192,7 @@ export default function KitchenTabletView() {
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const [taskForCompletion, setTaskForCompletion] = useState(null);
   const isWall = isWallProfile(activeMember);
+  const forkTablet = useForkTabletView(); // fork: per-tablet options and lock
   const availableWidgets = useMemo(
     () => TABLET_WIDGETS.filter(
       widget =>
@@ -331,6 +333,7 @@ export default function KitchenTabletView() {
 
   const handleTask = task => {
     if (task.completionStatus === 'pending_approval') return;
+    if (forkTablet.blocked('checkTasks')) return; // fork
     const assigned = members.find(member => member.id === task.memberId);
     if (isManagedProfile(assigned) || assigned?.role === 'pet') {
       void toggleTask(task.id);
@@ -391,13 +394,14 @@ export default function KitchenTabletView() {
           <small>{t('kitchen.signedInAs', { name: activeMember?.name })}</small>
         </div>
         <div className="tablet-quick-actions">
-          {!isWall && <button type="button" onClick={() => openQuickAdd('event')}>
+          {/* fork: the three buttons follow the tablet's options and lock */}
+          {!isWall && forkTablet.can.addEvents && <button type="button" onClick={() => openQuickAdd('event')}>
             <Plus size={17} /> {t('kitchen.quickActions.event')}
           </button>}
-          {!isWall && <button type="button" onClick={() => openQuickAdd('shopping')}>
+          {forkTablet.can.addShopping && <button type="button" onClick={forkTablet.addShopping}>
             <Plus size={17} /> {t('kitchen.quickActions.shopping')}
           </button>}
-          {!isWall && <button type="button" onClick={() => setActiveTab('dashboard')}>
+          {!isWall && <button type="button" onClick={forkTablet.exit}>
             {t('kitchen.quickActions.standardView')} <ArrowUpRight size={16} />
           </button>}
           {<button type="button" onClick={() => setIsCustomizerOpen(true)}>

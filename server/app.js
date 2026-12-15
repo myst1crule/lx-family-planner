@@ -2688,7 +2688,10 @@ function protectWallDisplay(req, res, next) {
   if (!req.session?.memberId) return next();
   const member = getMember(req.session.familyId, req.session.memberId);
   if (!isWallDisplayMember(member)) return next();
-  if (wallDisplayMutationAllowed(req)) return next();
+  // fork: parents decide what the wall display may do (server/fork/tablet.js)
+  const forkDecision = req.app.locals.fork?.tablet.wallDisplayDecision(req);
+  if (forkDecision === true) return next();
+  if (forkDecision !== false && wallDisplayMutationAllowed(req)) return next();
 
   res.setHeader('Cache-Control', 'no-store');
   return res.status(403).json({
@@ -9403,7 +9406,7 @@ export function createApp() {
   app.post(
     '/api/tasks/:taskId/complete-as',
     requireAuth,
-    requireAdult,
+    fork.tablet.allowWallTaskCompletion(requireAdult), // fork
     (req, res) => {
       const task = getRecord(
         req.session.familyId,

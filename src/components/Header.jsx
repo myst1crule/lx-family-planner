@@ -19,6 +19,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import MobileNavDrawer from './MobileNavDrawer';
 import { useViewportScrollLock } from '../hooks/useViewportScrollLock';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '../../shared/brand.js';
+import { useForkTabletHeader } from '../fork/tablet/tabletHooks'; // fork
 
 export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree, unreadChatCount = 0 }) {
   const { t } = useTranslation('chrome');
@@ -36,6 +37,7 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
   const [customThemePreviewActive, setCustomThemePreviewActive] = useState(false);
   const [isFamilySettingsOpen, setIsFamilySettingsOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const forkTablet = useForkTabletHeader(); // fork: tablet mode stays on until left on purpose
   const headerRef = useRef(null);
   const [mobileHeaderHeight, setMobileHeaderHeight] = useState(0);
   useViewportScrollLock(isThemePickerOpen);
@@ -323,13 +325,13 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
 
         {/* Tablet Dashboard Toggle */}
         {!isChild && !isPet && !isWall && <button
-          className={`tablet-mode-btn mobile-header-secondary-action ${activeTab === 'kitchen' ? 'active' : ''}`}
-          onClick={() => setActiveTab(activeTab === 'kitchen' ? 'dashboard' : 'kitchen')}
-          title={activeTab === 'kitchen' ? t('header.tabletMode.exitTitle') : t('header.tabletMode.enterTitle')}
+          className={`tablet-mode-btn mobile-header-secondary-action ${forkTablet.active ? 'active' : ''}`}
+          onClick={forkTablet.toggle}
+          title={forkTablet.active ? t('header.tabletMode.exitTitle') : t('header.tabletMode.enterTitle')}
         >
           <Tablet size={18} />
           <span className="hide-mobile">
-            {activeTab === 'kitchen' ? t('header.tabletMode.exit') : t('header.tabletMode.enter')}
+            {forkTablet.active ? t('header.tabletMode.exit') : t('header.tabletMode.enter')}
           </span>
         </button>}
 
@@ -413,8 +415,8 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
         activeHousehold={activeHousehold}
         onSelectHousehold={toggleHousehold}
         showTabletMode={!isChild && !isPet && !isWall}
-        isTabletModeActive={activeTab === 'kitchen'}
-        onToggleTabletMode={() => setActiveTab(activeTab === 'kitchen' ? 'dashboard' : 'kitchen')}
+        isTabletModeActive={forkTablet.active}
+        onToggleTabletMode={forkTablet.toggle}
       />
     </header>
     <div

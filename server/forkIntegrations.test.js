@@ -766,3 +766,154 @@ test('shopping catalog and stored German categories follow the device language',
   assert.equal(labels.taskCategoryLabel('Haushalt'), 'Haushalt');
   assert.equal(labels.shoppingCategoryLabel('Obst & Gemüse'), 'Obst & Gemüse');
 });
+
+test('tablet: parents decide what the wall display may change, and the lock checks a parent', async () => {
+  const tabletModule = await import('./fork/tablet.js');
+  const defaults = tabletModule.DEFAULT_WALL_PERMISSIONS;
+  const decide = (request, permissions = defaults) =>
+    tabletModule.wallTabletDecision(request, permissions);
+  const adding = { ...defaults, addShopping: true };
+  const itemPath = '/api/resources/shoppingItems/a';
+  assert.equal(decide({ method: 'POST', path: '/api/resources/shoppingItems' }), undefined);
+  assert.equal(decide({ method: 'POST', path: '/api/resources/shoppingItems' }, adding), true);
+  assert.equal(decide({ method: 'POST', path: '/api/resources/events' }, adding), undefined);
+  assert.equal(decide({ method: 'DELETE', path: itemPath }, adding), undefined);
+  assert.equal(decide({ method: 'PATCH', path: itemPath, body: { isSelected: true, inCart: false } }, adding), true);
+  assert.equal(decide({ method: 'PATCH', path: itemPath, body: { isSelected: false, inCart: false } }, adding), undefined);
+  assert.equal(decide({ method: 'PATCH', path: itemPath, body: { isSelected: true, name: 'x' } }, adding), undefined);
+  assert.equal(decide({ method: 'PATCH', path: itemPath, body: { inCart: true } }), undefined);
+  assert.equal(decide({ method: 'PATCH', path: itemPath, body: { inCart: true } }, { ...defaults, checkShopping: false }), false);
+  assert.equal(decide({ method: 'POST', path: '/api/tasks/t/toggle' }, { ...defaults, checkTasks: false }), false);
+  assert.equal(decide({ method: 'POST', path: '/api/tasks/t/complete-as' }), true);
+
+  const wall = (await api('/api/members', {
+    method: 'POST',
+    headers: session,
+    body: { name: 'Kitchen tablet', role: 'wall', position: 'wanddisplay' },
+    expect: 201
+  })).member;
+  const before = await api('/api/fork/tablet', { headers: session });
+  assert.deepEqual(before.wall, { checkTasks: true, checkShopping: true, addShopping: false });
+  assert.equal(before.parentPinSet, false);
+  await api('/api/members', {
+    method: 'POST',
+    headers: session,
+    body: { name: 'Sam', role: 'adult', position: 'papa', pin: '4321' },
+    expect: 201
+  });
+
+  const login = await fetch(`${baseUrl}/api/auth/family`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ familyId, password: 'fork-family-4711' })
+  });
+  assert.equal(login.status, 200);
+  const wallSession = { cookie: login.headers.get('set-cookie').split(';')[0] };
+  await api('/api/auth/member', { method: 'POST', headers: wallSession, body: { memberId: wall.id } });
+  assert.equal((await api('/api/fork/tablet', { headers: wallSession })).parentPinSet, true);
+
+  // Adding to the shopping list is off until a parent allows it.
+  const butter = { id: 'shop-wall-butter', name: 'Butter', isSelected: true, inCart: false, household: 'familie' };
+  const refused = await api('/api/resources/shoppingItems', {
+    method: 'POST', headers: wallSession, body: butter, expect: 403
+  });
+  assert.equal(refused.wallDisplayReadOnly, true);
+  await api('/api/fork/tablet', {
+    method: 'PUT', headers: wallSession, body: { wall: { addShopping: true } }, expect: 403
+  });
+  const allowed = await api('/api/fork/tablet', {
+    method: 'PUT', headers: session, body: { wall: { addShopping: true } }
+  });
+  assert.deepEqual(allowed.wall, { checkTasks: true, checkShopping: true, addShopping: true });
+  const created = await api('/api/resources/shoppingItems', {
+    method: 'POST', headers: wallSession, body: butter, expect: 201
+  });
+  assert.equal(created.record.name, 'Butter');
+  // It may put an item back on the list, but not rename, remove or delete one.
+  await api(`/api/resources/shoppingItems/${created.record.id}`, {
+    method: 'PATCH', headers: wallSession, body: { isSelected: true, inCart: false }
+  });
+  await api(`/api/resources/shoppingItems/${created.record.id}`, {
+    method: 'PATCH', headers: wallSession, body: { name: 'Margarine' }, expect: 403
+  });
+  await api(`/api/resources/shoppingItems/${created.record.id}`, {
+    method: 'PATCH', headers: wallSession, body: { isSelected: false, inCart: false }, expect: 403
+  });
+  await api(`/api/resources/shoppingItems/${created.record.id}`, {
+    method: 'DELETE', headers: wallSession, expect: 403
+  });
+  await api('/api/resources/events', {
+    method: 'POST', headers: wallSession, body: { title: 'Party', date: '2026-12-20' }, expect: 403
+  });
+
+  // The "who did it?" chooser works for the wall display ...
+  const chore = await api('/api/resources/tasks', {
+    method: 'POST',
+    headers: session,
+    body: { title: 'Spülmaschine ausräumen', memberId: parent.id, stars: 3, dueDate: '2026-12-15' },
+    expect: 201
+  });
+  const done = await api(`/api/tasks/${chore.record.id}/complete-as`, {
+    method: 'POST', headers: wallSession, body: { memberId: parent.id }
+  });
+  assert.equal(done.task.completed, true);
+  // ... a child's task still waits for a parent ...
+  const childChore = await api('/api/resources/tasks', {
+    method: 'POST',
+    headers: session,
+    body: { title: 'Zimmer aufräumen', memberId: child.id, stars: 3, dueDate: '2026-12-15' },
+    expect: 201
+  });
+  const requested = await api(`/api/tasks/${childChore.record.id}/complete-as`, {
+    method: 'POST', headers: wallSession, body: { memberId: child.id }
+  });
+  assert.equal(requested.task.completed, false);
+  assert.equal(requested.task.completionStatus, 'pending_approval');
+  // ... a child profile still cannot complete for someone else ...
+  const childLogin = await fetch(`${baseUrl}/api/auth/family`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ familyId, password: 'fork-family-4711' })
+  });
+  const childSession = { cookie: childLogin.headers.get('set-cookie').split(';')[0] };
+  await api('/api/auth/member', { method: 'POST', headers: childSession, body: { memberId: child.id } });
+  const another = await api('/api/resources/tasks', {
+    method: 'POST',
+    headers: session,
+    body: { title: 'Blumen gießen', memberId: parent.id, stars: 2, dueDate: '2026-12-15' },
+    expect: 201
+  });
+  await api(`/api/tasks/${another.record.id}/complete-as`, {
+    method: 'POST', headers: childSession, body: { memberId: parent.id }, expect: 403
+  });
+  // ... and parents can switch task ticking off for the wall display.
+  await api('/api/fork/tablet', { method: 'PUT', headers: session, body: { wall: { checkTasks: false } } });
+  await api(`/api/tasks/${another.record.id}/complete-as`, {
+    method: 'POST', headers: wallSession, body: { memberId: parent.id }, expect: 403
+  });
+  await api(`/api/tasks/${another.record.id}/toggle`, {
+    method: 'POST', headers: wallSession, expect: 403
+  });
+
+  // The PIN lock accepts a parent's PIN or the family password, from any profile.
+  await api('/api/fork/tablet/unlock', { method: 'POST', headers: wallSession, body: { secret: '4321' } });
+  await api('/api/fork/tablet/unlock', { method: 'POST', headers: childSession, body: { secret: 'fork-family-4711' } });
+  await api('/api/fork/tablet/unlock', { method: 'POST', headers: wallSession, body: { secret: '' }, expect: 401 });
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await api('/api/fork/tablet/unlock', { method: 'POST', headers: wallSession, body: { secret: '0000' }, expect: 401 });
+  }
+  const locked = await api('/api/fork/tablet/unlock', {
+    method: 'POST', headers: wallSession, body: { secret: '4321' }, expect: 429
+  });
+  assert.ok(locked.retryAfterSeconds > 0);
+  // API tokens cannot reach the lock at all.
+  const token = await api('/api/fork/tokens', {
+    method: 'POST', headers: session, body: { name: 'lock probe', scope: 'write', memberId: parent.id }, expect: 201
+  });
+  await api('/api/fork/tablet/unlock', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token.secret}` },
+    body: { secret: '4321' },
+    expect: 403
+  });
+});

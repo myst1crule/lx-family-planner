@@ -57,6 +57,7 @@ import { makeClientId } from './familyContextHelpers';
 import { applyFamilyBootstrap } from './familyBootstrap';
 import { useFamilyToast } from './useFamilyToast';
 import { useFamilyNotifications } from './useFamilyNotifications';
+import { useForkTabletGuards } from '../fork/tablet/tabletGuards'; // fork
 
 const FamilyContext = createContext(null);
 
@@ -3712,8 +3713,11 @@ export function FamilyProvider({ children }) {
     setIsBringModalOpen
   };
 
+  // fork: this tablet's "what may be changed here" options
+  const forkGuardedValue = useForkTabletGuards(value);
+
   return (
-    <FamilyContext.Provider value={value}>{children}</FamilyContext.Provider>
+    <FamilyContext.Provider value={forkGuardedValue}>{children}</FamilyContext.Provider>
   );
 }
 

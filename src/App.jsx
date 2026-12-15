@@ -16,6 +16,8 @@ import ServerConfigModal from './components/ServerConfigModal';
 import AppUpdateBanner from './components/AppUpdateBanner';
 import IOSInstallPrompt from './components/IOSInstallPrompt';
 import { canAccessAppView, isWallProfile } from './constants/roles';
+import ForkTabletShell from './fork/tablet/ForkTabletShell'; // fork
+import { useForkTabletClass } from './fork/tablet/tabletHooks'; // fork
 import {
   getStoredServerUrl,
   hydrateStoredServerUrl,
@@ -82,6 +84,7 @@ function MainContent() {
     familySettings[0]?.disabledModules || EMPTY_DISABLED_MODULES;
   const [isCreatingNewFamily, setIsCreatingNewFamily] = useState(false);
   const [isFamilyTreeOpen, setIsFamilyTreeOpen] = useState(false);
+  const forkTabletClass = useForkTabletClass(activeMember); // fork
 
   useEffect(() => {
     if (authStatus !== 'authenticated') return;
@@ -247,7 +250,7 @@ function MainContent() {
   }
 
   return (
-    <div className={`app-container ${activeTab === 'kitchen' ? 'tablet-mode-active' : ''}`}>
+    <div className={`app-container ${activeTab === 'kitchen' ? 'tablet-mode-active' : ''} ${forkTabletClass}`}>
       <div className="theme-atmosphere" aria-hidden="true">
         <span className="theme-spark">✦</span>
         <span className="theme-spark">✧</span>
@@ -303,6 +306,7 @@ function MainContent() {
         onSave={() => window.location.reload()}
       />
       {!isWallProfile(activeMember) && <ProblemReportButton />}
+      <ForkTabletShell /> {/* fork: sticky tablet mode */}
       <ToastNotification toast={toast} onClose={() => setToast(null)} />
     </div>
   );

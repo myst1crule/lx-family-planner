@@ -1,7 +1,8 @@
 # LX Family fork: integrations
 
 This fork of [laxxx-lab/lx-family-planner](https://github.com/laxxx-lab/lx-family-planner)
-adds four integrations. Set them up in **Parent center → Integrations & automation**.
+adds four integrations and a tablet mode that stays on. Set them up in
+**Parent Hub → Integrations & automation**.
 
 | Integration | Direction | What it does |
 | --- | --- | --- |
@@ -9,6 +10,7 @@ adds four integrations. Set them up in **Parent center → Integrations & automa
 | Home Assistant sensors | LX → HA | Appointments, chores, shopping list, waste pickup, meals and stars appear as `sensor.lx_family_*` entities. Every change fires the `lx_family_event` event. |
 | Todoist | both | Chores and the shopping list sync with Todoist projects. Ticking a task off in Todoist ticks it off in LX, including stars and approval. |
 | Google Calendar | both | Google calendars show in LX (read-only). LX appointments are copied to one Google calendar, and edits made there come back. |
+| Tablet mode | – | A device stays in tablet mode in every section until someone leaves it on purpose. Each tablet chooses what may be changed on it. |
 
 Everything else works as it does upstream. Secrets (tokens, OAuth refresh tokens,
 service-account keys) are stored encrypted with `APP_SECRET`, like upstream's own
@@ -70,6 +72,7 @@ All optional, in `.env`:
 | `TODOIST_SYNC_INTERVAL_MINUTES` | `5` | Regular Todoist sync. Changes in LX are also sent after about 5 seconds. |
 | `GOOGLE_CALENDAR_SYNC_INTERVAL_MINUTES` | `10` | Regular Google sync. Changes in LX are also sent after a few seconds. |
 | `WEBHOOK_ALLOW_PRIVATE_HOSTS` | `true` | Allows webhooks to home-network addresses. Set `false` to allow only public targets. Loopback and link-local addresses are always blocked. |
+| `APP_LANGUAGE` | `de` | Language of server-side text: push and Gotify/ntfy notifications, background sync messages, names of the projects created in Todoist. Set `en` for English. The app itself follows each device's language. |
 
 ---
 
@@ -211,7 +214,7 @@ signature. Keep its webhook ID long and random, because it acts as the password.
 
 ## Home Assistant sensors
 
-Needs the regular Home Assistant connection (Parent center → Home Assistant).
+Needs the regular Home Assistant connection (Parent Hub → Home Assistant).
 The fork reuses its address and long-lived token. Create that token as an
 administrator: Home Assistant only lets administrators set states and fire events
 through its API.
@@ -354,6 +357,49 @@ Good for a shared family calendar that should not depend on one person's account
 
 ---
 
+## Tablet mode
+
+Start it with the **Tablet Mode** button in the top bar. From then on the
+device is a family display:
+
+- Every section opens in the tablet layout, with large buttons along the
+  bottom: **Home**, the sections, **Add to list** and **Tablet**.
+- "Home" is the tablet home screen. The app no longer drops back to the normal
+  view when someone goes home, reloads the page, switches profile or signs in
+  again. The setting belongs to the device (stored in the browser), not to a
+  profile.
+- Leaving tablet mode, and its settings, sit behind a lock. Choose per device:
+  hold a button for 3 seconds (default), a parent's PIN or the family password,
+  or no lock. While locked, the sign-out button and the phone menu are hidden.
+
+The **Tablet** button at the bottom right opens the device's settings:
+
+| Setting | What it does |
+| --- | --- |
+| What may be changed | Check off tasks, tick off shopping items, add to the shopping list, add events. Switched-off actions are refused in every section on this tablet, not only on the home screen. |
+| Sections | Which sections appear. Family Cloud, Family Mail and the Parent Hub are left out until ticked. |
+| Text and button size | 100 to 150 %. |
+| Back to the home screen | After 1 to 10 minutes without a touch, or never. |
+| Keep the screen on | Uses the browser's Wake Lock. Needs an `https://` address. |
+
+The device lock stops children and guests from wandering off; it is not
+security. A tablet that is signed in as a parent can do what that parent can.
+For a shared tablet, use a **wall-display profile** (add a family member with
+the position "Wall display"). It is always in tablet mode, and the server
+enforces what it may change. Parents set that in **Parent Hub → Integrations &
+automation → Tablet**:
+
+| Wall display may | Default |
+| --- | --- |
+| Check off tasks (with "who did it?"; children's tasks still wait for approval) | on |
+| Tick off shopping items | on |
+| Add to the shopping list (new items, or put earlier ones back; never remove or edit) | off |
+
+The PIN lock checks the PIN of every adult profile and the family password.
+After 5 wrong tries it pauses for a minute. API tokens cannot use it.
+
+---
+
 ## Keeping up with upstream
 
 ```bash
@@ -372,7 +418,12 @@ files contain only small hooks, so merge conflicts, if any, are in these spots:
 
 | File | Fork change |
 | --- | --- |
-| `server/app.js` | import of `./fork/index.js`; `createForkIntegrations(...)`; `app.use(fork.apiTokenMiddleware)` after the session middleware; `fork.registerRoutes(app)`; `startBackgroundJobs()` in `startServer` (lines marked `// fork`) |
+| `server/app.js` | import of `./fork/index.js`; `createForkIntegrations(...)`; `app.use(fork.apiTokenMiddleware)` after the session middleware; `fork.registerRoutes(app)`; `startBackgroundJobs()` in `startServer`; the wall-display check in `protectWallDisplay` and on `/api/tasks/:taskId/complete-as`; the shopping catalog language (lines marked `// fork`) |
+| `src/App.jsx` | `<ForkTabletShell />` and the tablet class on the app container |
+| `src/components/Header.jsx` | the tablet button uses `useForkTabletHeader()` |
+| `src/components/Dashboard/KitchenTabletView.jsx` | quick actions and task ticking follow the tablet's options |
+| `src/context/FamilyContext.jsx` | `useForkTabletGuards(value)` around the context value |
+| Task and shopping views | category labels in the device's language (`src/fork/categoryLabels.js`) |
 | `server/database.js` | change events from record writes (`emitRecordChange`, `emitNotificationCreated`, transaction hooks) |
 | `src/components/Admin/ParentAdmin.jsx` | import and `<ForkIntegrations />` |
 | `src/i18n/resources.js` | the `fork` namespace |

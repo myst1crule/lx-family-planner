@@ -7,7 +7,8 @@
       "automation": "API & Webhooks",
       "homeAssistant": "Home-Assistant-Sensoren",
       "todoist": "Todoist",
-      "google": "Google Kalender"
+      "google": "Google Kalender",
+      "tablet": "Tablet"
     }
   },
   "common": {
@@ -214,6 +215,109 @@
       "care": "Pflege & Gesundheit",
       "pets": "Tierbedarf",
       "diyGarden": "Baumarkt & Garten"
+    }
+  },
+  "tablet": {
+    "kicker": "Tablet-Modus",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "denied": {
+      "title": "Auf diesem Tablet ausgeschaltet",
+      "checkTasks": "Aufgaben abhaken ist hier ausgeschaltet.",
+      "checkShopping": "Einkäufe abhaken ist hier ausgeschaltet.",
+      "addShopping": "Auf die Einkaufsliste setzen ist hier ausgeschaltet.",
+      "addEvents": "Termine hinzufügen ist hier ausgeschaltet."
+    },
+    "guard": {
+      "title": {
+        "exit": "Tablet-Modus verlassen?",
+        "settings": "Tablet-Einstellungen öffnen"
+      },
+      "pinIntro": "Gib die PIN eines Elternteils oder das Familienpasswort ein.",
+      "pinLabel": "PIN oder Familienpasswort",
+      "unlock": "Entsperren",
+      "wrong": "Das ist weder eine Eltern-PIN noch das Familienpasswort.",
+      "locked": "Zu viele falsche Versuche. Warte eine Minute und versuche es erneut.",
+      "unreachable": "Der Server ist gerade nicht erreichbar. Versuche es gleich noch einmal.",
+      "holdIntro": "Halte die Schaltfläche 3 Sekunden lang gedrückt.",
+      "hold": "3 Sekunden gedrückt halten"
+    },
+    "settings": {
+      "title": "Tablet-Einstellungen",
+      "deviceNote": "Diese Einstellungen gehören zu diesem Gerät, nicht zu einem Profil. Sie bleiben, wenn jemand das Profil wechselt oder sich neu anmeldet.",
+      "leaving": "Sperre für das Verlassen und für diese Einstellungen",
+      "leavingWall": "Sperre für diese Einstellungen",
+      "guard": {
+        "hold": {
+          "label": "3 Sekunden gedrückt halten",
+          "hint": "Verhindert versehentliches Tippen. Wer den Trick kennt, kommt durch."
+        },
+        "pin": {
+          "label": "Eltern-PIN oder Familienpasswort",
+          "hint": "Nur wer die PIN eines Elternteils oder das Familienpasswort kennt, kommt durch."
+        },
+        "none": {
+          "label": "Keine Sperre",
+          "hint": "Ein Tippen genügt."
+        }
+      },
+      "noParentPin": "Noch hat kein Elternprofil eine PIN, deshalb entsperrt das Familienpasswort dieses Tablet. Eine PIN lässt sich im eigenen Profil festlegen.",
+      "allowed": "Was auf diesem Tablet geändert werden darf",
+      "wallNote": "Das ist ein Wanddisplay-Profil. Was es ändern darf, legt ein Elternteil fest: Elternzentrale → Integrationen & Automationen → Tablet.",
+      "sections": "Bereiche auf diesem Tablet",
+      "sectionsHint": "Nur angehakte Bereiche lassen sich hier öffnen. Der Startbildschirm ist immer da.",
+      "display": "Bildschirm",
+      "scale": "Schrift- und Tastengröße",
+      "idle": "Zurück zum Startbildschirm",
+      "idleMinutes_one": "nach {{count}} Minute ohne Berührung",
+      "idleMinutes_other": "nach {{count}} Minuten ohne Berührung",
+      "idleNever": "nie",
+      "keepAwake": "Bildschirm eingeschaltet lassen",
+      "keepAwakeHint": "Das Tablet geht nicht in den Ruhezustand, solange der Tablet-Modus zu sehen ist.",
+      "keepAwakeUnavailable": "Hier nicht verfügbar. Nötig sind ein aktueller Browser und eine https://-Adresse.",
+      "switchProfile": "Profil wechseln",
+      "leave": "Tablet-Modus verlassen",
+      "done": "Fertig"
+    },
+    "permissions": {
+      "checkTasks": "Aufgaben abhaken",
+      "checkShopping": "Einkäufe abhaken",
+      "addShopping": "Auf die Einkaufsliste setzen",
+      "addEvents": "Termine hinzufügen"
+    },
+    "addShopping": {
+      "title": "Auf die Einkaufsliste setzen",
+      "name": "Was wird gebraucht?",
+      "namePlaceholder": "z. B. Milch",
+      "quantity": "Menge (optional)",
+      "quantityPlaceholder": "z. B. 2 l",
+      "add": "Hinzufügen",
+      "again": "Wieder kaufen",
+      "added": "Hinzugefügt: {{items}}",
+      "alreadyTitle": "Steht schon auf der Liste",
+      "alreadyMessage": "{{name}} steht bereits auf der Einkaufsliste."
+    },
+    "dock": {
+      "aria": "Tablet-Bereiche",
+      "home": "Start",
+      "addShopping": "Auf die Liste",
+      "tablet": "Tablet",
+      "tabletTitle": "Tablet-Einstellungen und Tablet-Modus verlassen"
+    },
+    "admin": {
+      "intro": "Der Tablet-Modus macht ein Gerät zur Familienanzeige. Jeder Bereich öffnet sich im Tablet-Layout mit großen Tasten am unteren Rand, und das Gerät bleibt im Tablet-Modus, bis ihn jemand bewusst verlässt.",
+      "wallTitle": "Wanddisplay-Profil",
+      "wallIntro": "Ein Wanddisplay-Profil ist immer im Tablet-Modus. Es darf nur ansehen, dazu kommt, was du hier erlaubst. Der Server setzt diese Grenzen durch.",
+      "hints": {
+        "checkTasks": "Aufgabe antippen und auswählen, wer sie erledigt hat. Aufgaben von Kindern warten weiterhin auf die Freigabe eines Elternteils.",
+        "checkShopping": "Artikel beim Einkaufen oder Auspacken abhaken.",
+        "addShopping": "Neue Artikel hinzufügen und frühere wieder auf die Liste setzen. Entfernen und Bearbeiten bleibt den Profilen der Familie vorbehalten."
+      },
+      "noWallProfile": "Es gibt noch kein Wanddisplay-Profil. Lege ein Familienmitglied mit der Position „Wanddisplay“ an, um eines zu erstellen.",
+      "deviceTitle": "Dieses Gerät",
+      "deviceIntro": "Starte den Tablet-Modus mit der Tablet-Taste in der oberen Leiste. Die Schloss-Taste am rechten Ende der unteren Leiste öffnet die Einstellungen des Geräts: wie man den Tablet-Modus verlässt, was geändert werden darf, welche Bereiche erscheinen, Schriftgröße und eingeschalteter Bildschirm.",
+      "deviceOn": "Tablet-Modus ist an",
+      "deviceStart": "Tablet-Modus auf diesem Gerät starten"
     }
   }
 }

@@ -2,19 +2,21 @@
 // Home Assistant sensors, Todoist, Google Calendar). Rendered once in the
 // Parent center; everything else of the fork's UI lives in this folder.
 import React, { useState } from 'react';
-import { CalendarDays, CheckSquare, Home, Plug, Webhook } from 'lucide-react';
+import { CalendarDays, CheckSquare, Home, Plug, Tablet, Webhook } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AutomationPanel from './AutomationPanel';
 import GoogleCalendarPanel from './GoogleCalendarPanel';
 import HomeAssistantBridgePanel from './HomeAssistantBridgePanel';
 import TodoistPanel from './TodoistPanel';
+import TabletWallPanel from './tablet/TabletWallPanel';
 import './fork.css';
 
 const TABS = [
   { id: 'automation', icon: Webhook, Panel: AutomationPanel },
   { id: 'homeAssistant', icon: Home, Panel: HomeAssistantBridgePanel },
   { id: 'todoist', icon: CheckSquare, Panel: TodoistPanel },
-  { id: 'google', icon: CalendarDays, Panel: GoogleCalendarPanel }
+  { id: 'google', icon: CalendarDays, Panel: GoogleCalendarPanel },
+  { id: 'tablet', icon: Tablet, Panel: TabletWallPanel }
 ];
 
 export default function ForkIntegrations() {

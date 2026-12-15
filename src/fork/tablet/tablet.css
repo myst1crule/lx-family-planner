@@ -1,0 +1,549 @@
+/* Fork: sticky tablet mode (dock, lock, settings and add-to-list sheets). */
+:root {
+  --fork-dock-height: 80px;
+}
+
+/* --- Every section in tablet layout ------------------------------------ */
+.fork-tablet-on .content-wrapper {
+  padding-bottom: calc(var(--fork-dock-height) + 28px + env(safe-area-inset-bottom));
+  zoom: var(--fork-tablet-scale, 1);
+}
+
+.fork-tablet-on .tablet-command-center {
+  min-height: 0;
+}
+
+/* Floating buttons move above the dock. */
+.app-container.fork-tablet-on > .problem-report-launcher.problem-report-launcher {
+  bottom: calc(var(--fork-dock-height) + 18px + env(safe-area-inset-bottom));
+}
+
+.fork-tablet-on .fab-add-btn {
+  bottom: calc(var(--fork-dock-height) + 24px + env(safe-area-inset-bottom));
+}
+
+/* While the tablet is locked, signing out and the phone menu wait behind the
+   lock as well: they are one tap away after leaving tablet mode. */
+.fork-tablet-locked .app-header .app-menu-btn,
+.fork-tablet-locked .header-right > .icon-circle-btn.hide-below-tablet {
+  display: none;
+}
+
+/* --- Dock --------------------------------------------------------------- */
+.app-container > .fork-tablet-dock.fork-tablet-dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 150;
+}
+
+.fork-tablet-dock {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: var(--fork-dock-height);
+  padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg-card) 95%, transparent);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(14px);
+  transition: opacity 0.18s ease;
+}
+
+body:has(.modal-backdrop) .fork-tablet-dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fork-tablet-dock-sections {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.fork-tablet-dock-sections::-webkit-scrollbar {
+  display: none;
+}
+
+.fork-tablet-dock-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-color);
+}
+
+.fork-tablet-dock button {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-width: 88px;
+  min-height: 62px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fork-tablet-dock button:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.fork-tablet-dock button:focus-visible,
+.fork-tablet-sheet button:focus-visible,
+.fork-tablet-sheet input:focus-visible,
+.fork-tablet-sheet select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.fork-tablet-dock button.is-active {
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  color: var(--primary);
+}
+
+.fork-tablet-dock button em {
+  position: absolute;
+  top: 4px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 850;
+}
+
+.fork-tablet-dock .fork-tablet-dock-add,
+.fork-tablet-dock .fork-tablet-dock-add:hover {
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --fork-dock-height: 72px;
+  }
+
+  .fork-tablet-dock button {
+    min-width: 68px;
+    padding-inline: 8px;
+    font-size: 0.7rem;
+  }
+
+  .fork-tablet-dock-actions {
+    padding-left: 6px;
+  }
+}
+
+/* --- Sheets ------------------------------------------------------------- */
+.fork-tablet-sheet {
+  display: grid;
+  gap: 16px;
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  max-height: min(92dvh, 940px);
+  padding: 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--shadow-lg);
+}
+
+.fork-tablet-sheet.is-wide {
+  width: min(100%, 780px);
+}
+
+.fork-tablet-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fork-tablet-sheet-head h2 {
+  margin: 2px 0 0;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.fork-tablet-kicker {
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fork-tablet-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.fork-tablet-sheet p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fork-tablet-note {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.fork-tablet-error {
+  color: #b42318;
+  font-weight: 750;
+}
+
+.fork-tablet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.fork-tablet-actions button {
+  min-height: 52px;
+  padding-inline: 20px;
+  font-size: 1rem;
+}
+
+.fork-tablet-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Lock */
+.fork-tablet-pin {
+  display: grid;
+  gap: 16px;
+}
+
+.fork-tablet-pin label,
+.fork-tablet-add label {
+  display: grid;
+  gap: 6px;
+}
+
+.fork-tablet-pin label > span,
+.fork-tablet-add label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.fork-tablet-sheet input:not([type='checkbox'], [type='radio']),
+.fork-tablet-sheet select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.fork-tablet-hold {
+  position: relative;
+  min-height: 92px;
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  border-radius: 22px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 1.12rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.fork-tablet-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+  transform: scaleX(var(--fork-hold, 0));
+  transform-origin: left center;
+}
+
+.fork-tablet-hold-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Settings */
+.fork-tablet-settings {
+  display: grid;
+  gap: 14px;
+}
+
+.fork-tablet-settings fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+}
+
+.fork-tablet-settings legend {
+  padding: 0 6px;
+  font-weight: 850;
+}
+
+.fork-tablet-choices,
+.fork-tablet-toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.fork-tablet-choice,
+.fork-tablet-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  cursor: pointer;
+}
+
+.fork-tablet-choice.is-active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--bg-card));
+}
+
+.fork-tablet-toggle.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fork-tablet-choice input,
+.fork-tablet-toggle input {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  accent-color: var(--primary);
+}
+
+.fork-tablet-choice span,
+.fork-tablet-toggle span {
+  display: grid;
+  gap: 3px;
+}
+
+.fork-tablet-choice strong,
+.fork-tablet-toggle strong {
+  font-size: 0.98rem;
+}
+
+.fork-tablet-choice small,
+.fork-tablet-toggle small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.fork-tablet-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fork-tablet-facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.fork-tablet-facts li.is-on svg {
+  color: #15803d;
+}
+
+.fork-tablet-facts li.is-off {
+  color: var(--text-muted);
+}
+
+.fork-tablet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fork-tablet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fork-tablet-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fork-tablet-chip.is-active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--bg-card));
+  color: var(--primary);
+}
+
+.fork-tablet-chip:has(input:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--primary) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.fork-tablet-chip:disabled {
+  opacity: 0.6;
+}
+
+.fork-tablet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.fork-tablet-row select {
+  width: auto;
+  min-width: 200px;
+}
+
+.fork-tablet-segments {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+
+.fork-tablet-segments button {
+  min-width: 68px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.fork-tablet-segments button.is-active {
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+}
+
+/* Add to the shopping list */
+.fork-tablet-add {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.fork-tablet-add button {
+  min-height: 54px;
+  padding-inline: 22px;
+  font-size: 1.05rem;
+}
+
+.fork-tablet-add button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fork-tablet-suggestions {
+  display: grid;
+  gap: 10px;
+}
+
+.fork-tablet-added {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 620px) {
+  .fork-tablet-add {
+    grid-template-columns: 1fr;
+  }
+
+  .fork-tablet-sheet {
+    padding: 16px;
+    border-radius: 20px;
+  }
+}
+
+/* --- Parent center: what the wall display may do ------------------------ */
+.fork-tablet-admin {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+}
