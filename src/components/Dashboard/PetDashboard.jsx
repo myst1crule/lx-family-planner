@@ -15,6 +15,7 @@ import { eventIsForMember } from '../../../shared/calendarAudience.js';
 import { taskIsVisibleOnDate } from '../../../shared/taskVisibility.js';
 import { DEFAULT_FAMILY_AVATAR, handleImgError } from '../../utils/imageFallback';
 import { formatDate } from '../../utils/formatting';
+import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 
 function upcomingDateValue(event) {
   if (!event?.date) return Number.MAX_SAFE_INTEGER;
@@ -160,7 +161,7 @@ export default function PetDashboard() {
                   <div>
                     <strong>{task.title}</strong>
                     <small>
-                      {task.category || t('pet.careCategoryFallback')}
+                      {taskCategoryLabel(task.category) || t('pet.careCategoryFallback')}
                     </small>
                   </div>
                   <span className="pet-care-open">

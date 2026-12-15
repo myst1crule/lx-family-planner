@@ -11582,8 +11582,12 @@ export function createApp() {
   );
 
   app.get('/api/integrations/bring/catalog', requireAuth, async (_req, res) => {
-    const catalog = await loadBringCatalog(APP_LOCALE);
+    // fork: follow the device's language, not the server's APP_LANGUAGE
+    // (only German and English catalogs exist).
+    const catalogLanguage = requestLanguageContext.getStore()?.language || APP_LANGUAGE;
+    const catalog = await loadBringCatalog(catalogLanguage === 'de' ? 'de-DE' : 'en-GB');
     res.set('Cache-Control', 'private, max-age=21600');
+    res.vary('X-LX-Language'); // fork
     res.json({ success: true, catalog });
   });
 

@@ -196,5 +196,24 @@
     "saveAndSync": "Save and sync",
     "savedBody": "Google Calendar settings saved and synced.",
     "rules": "Sync runs every ten minutes and right after changes in LX. If an appointment changed on both sides, LX wins. Changes to a single occurrence of a recurring series in Google are not copied back to LX."
+  },
+  "categories": {
+    "shopping": {
+      "pantry": "储备",
+      "history": "最近使用",
+      "produce": "水果和蔬菜",
+      "bakery": "面包和糕点",
+      "dairy": "牛奶和奶酪",
+      "meatFish": "肉类和鱼类",
+      "ingredients": "配料和香料",
+      "frozen": "冷冻和速食",
+      "grains": "谷物制品",
+      "snacks": "零食和甜食",
+      "drinks": "饮料",
+      "household": "家居用品",
+      "care": "个人护理和健康",
+      "pets": "宠物用品",
+      "diyGarden": "DIY 和园艺"
+    }
   }
 }

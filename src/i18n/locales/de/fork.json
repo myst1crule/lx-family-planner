@@ -196,5 +196,24 @@
     "saveAndSync": "Speichern und abgleichen",
     "savedBody": "Google-Kalender-Einstellungen gespeichert und abgeglichen.",
     "rules": "Der Abgleich läuft alle zehn Minuten und direkt nach Änderungen in LX. Wurde ein Termin auf beiden Seiten geändert, gewinnt LX. Änderungen an einzelnen Terminen einer Serie in Google werden nicht nach LX übernommen."
+  },
+  "categories": {
+    "shopping": {
+      "pantry": "Vorräte",
+      "history": "Verlauf",
+      "produce": "Obst & Gemüse",
+      "bakery": "Brot & Gebäck",
+      "dairy": "Milch & Käse",
+      "meatFish": "Fleisch & Fisch",
+      "ingredients": "Zutaten & Gewürze",
+      "frozen": "Fertig- & Tiefkühlprodukte",
+      "grains": "Getreideprodukte",
+      "snacks": "Snacks & Süßwaren",
+      "drinks": "Getränke",
+      "household": "Haushalt",
+      "care": "Pflege & Gesundheit",
+      "pets": "Tierbedarf",
+      "diyGarden": "Baumarkt & Garten"
+    }
   }
 }

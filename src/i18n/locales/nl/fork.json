@@ -196,5 +196,24 @@
     "saveAndSync": "Save and sync",
     "savedBody": "Google Calendar settings saved and synced.",
     "rules": "Sync runs every ten minutes and right after changes in LX. If an appointment changed on both sides, LX wins. Changes to a single occurrence of a recurring series in Google are not copied back to LX."
+  },
+  "categories": {
+    "shopping": {
+      "pantry": "Voorraad",
+      "history": "Recent gebruikt",
+      "produce": "Groente en fruit",
+      "bakery": "Brood en gebak",
+      "dairy": "Melk en kaas",
+      "meatFish": "Vlees en vis",
+      "ingredients": "Ingrediënten en kruiden",
+      "frozen": "Diepvries en kant-en-klaar",
+      "grains": "Graanproducten",
+      "snacks": "Snacks en snoep",
+      "drinks": "Dranken",
+      "household": "Huishouden",
+      "care": "Verzorging en gezondheid",
+      "pets": "Dierenbenodigdheden",
+      "diyGarden": "Doe-het-zelf en tuin"
+    }
   }
 }

@@ -742,3 +742,27 @@ test('Google OAuth callback rejects a forged state without a session', async () 
   assert.equal(response.status, 400);
   assert.match(await response.text(), /expired/);
 });
+
+test('shopping catalog and stored German categories follow the device language', async () => {
+  const english = await api('/api/integrations/bring/catalog', { headers: { ...session, 'x-lx-language': 'en' } });
+  assert.match(english.catalog.locale, /^en/);
+  const german = await api('/api/integrations/bring/catalog', { headers: { ...session, 'x-lx-language': 'de' } });
+  assert.match(german.catalog.locale, /^de/);
+
+  const [{ default: i18next }, { resources }, labels] = await Promise.all([
+    import('i18next'),
+    import('../src/i18n/resources.js'),
+    import('../src/fork/categoryLabels.js')
+  ]);
+  await i18next.init({ resources, lng: 'en', fallbackLng: 'en', interpolation: { escapeValue: false } });
+  assert.equal(labels.taskCategoryLabel('Haushalt'), 'Household');
+  assert.equal(labels.taskCategoryLabel('Küche'), 'Kitchen');
+  assert.equal(labels.taskCategoryLabel('Garage'), 'Garage');
+  assert.equal(labels.shoppingCategoryLabel('Obst & Gemüse'), 'Fruit & vegetables');
+  assert.equal(labels.shoppingCategoryLabel('Vorräte'), 'Pantry');
+  assert.equal(labels.shoppingCategoryLabel('Eigene Artikel'), 'Own items');
+  assert.equal(labels.shoppingCategoryLabel('Fruits & Vegetables'), 'Fruits & Vegetables');
+  await i18next.changeLanguage('de');
+  assert.equal(labels.taskCategoryLabel('Haushalt'), 'Haushalt');
+  assert.equal(labels.shoppingCategoryLabel('Obst & Gemüse'), 'Obst & Gemüse');
+});

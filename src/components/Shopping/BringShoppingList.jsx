@@ -23,6 +23,7 @@ import {
   displayShoppingItemIcon,
   shoppingItemIcon
 } from '../../../shared/shoppingItemIcons.js';
+import { shoppingCategoryLabel } from '../../fork/categoryLabels'; // fork
 
 const POPULAR_NAMES = [
   ['Eier', 'Eggs'],
@@ -478,7 +479,7 @@ export default function BringShoppingList() {
                   <span className="market-catalog-icon">{displayShoppingItemIcon(item.name, item.icon)}</span>
                   <span>
                     <strong>{item.name}</strong>
-                    <small>{item.category}</small>
+                    <small>{shoppingCategoryLabel(item.category)}</small>
                   </span>
                   <span className="market-catalog-action">
                     {alreadyActive ? (

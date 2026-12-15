@@ -50,6 +50,7 @@ import {
   DEFAULT_FAMILY_AVATAR,
   handleImgError
 } from '../../utils/imageFallback';
+import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 
 // Die ids sind im gespeicherten Layout persistiert – Anzeigetexte kommen
 // zur Laufzeit aus personal.widgets.<id>.*.
@@ -439,7 +440,7 @@ export default function PersonalDashboard() {
                         ? t('personal.tasks.due', {
                             date: formatDate(`${task.dueDate}T12:00:00`)
                           })
-                        : task.category || t('personal.tasks.defaultCategory')}
+                        : taskCategoryLabel(task.category) || t('personal.tasks.defaultCategory')}
                     </small>
                   </span>
                   <em><Star size={13} fill="currentColor" /> +{task.stars}</em>

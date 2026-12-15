@@ -40,6 +40,7 @@ import {
   birthdayEventCopy,
   nextBirthdayOccurrencesOnly
 } from '../../../shared/birthdays.js';
+import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 
 // Die label-Werte werden als heroTitle im Profil gespeichert und bleiben
 // deshalb deutsch – angezeigt wird die Übersetzung (child.worlds.*).
@@ -491,7 +492,7 @@ export default function ChildDashboard() {
                   <span className="child-quest-number">{index + 1}</span>
                   <span className="child-quest-copy">
                     <strong>{task.icon && <span aria-hidden="true">{task.icon} </span>}{task.title}</strong>
-                    <small>{task.category || t('child.quests.defaultCategory')}</small>
+                    <small>{taskCategoryLabel(task.category) || t('child.quests.defaultCategory')}</small>
                   </span>
                   <span className="child-quest-stars">
                     +{task.stars || 10} <Star size={15} fill="currentColor" />

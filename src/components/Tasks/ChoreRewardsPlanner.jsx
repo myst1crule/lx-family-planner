@@ -29,6 +29,7 @@ import { formatDate } from '../../utils/formatting';
 import RewardIcon, { DEFAULT_REWARD_ICON } from './RewardIcon';
 import RewardIconPicker from './RewardIconPicker';
 import { taskIsVisibleOnDate } from '../../../shared/taskVisibility.js';
+import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 
 const REPEAT_RULES = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'custom'];
 const TASK_CATEGORIES = ['Haushalt', 'Küche', 'Zimmer', 'Schule', 'Haustier', 'Garten'];
@@ -481,7 +482,7 @@ export default function ChoreRewardsPlanner() {
                 >
                   <span>
                     <strong>{task.icon && <span aria-hidden="true">{task.icon} </span>}{task.title}</strong>
-                    <small>{task.category || t('taskModal.categories.household')}</small>
+                    <small>{taskCategoryLabel(task.category) || t('taskModal.categories.household')}</small>
                   </span>
                   <time>{formatTaskDate(task.dueDate)}</time>
                 </button>

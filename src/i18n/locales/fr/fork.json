@@ -196,5 +196,24 @@
     "saveAndSync": "Save and sync",
     "savedBody": "Google Calendar settings saved and synced.",
     "rules": "Sync runs every ten minutes and right after changes in LX. If an appointment changed on both sides, LX wins. Changes to a single occurrence of a recurring series in Google are not copied back to LX."
+  },
+  "categories": {
+    "shopping": {
+      "pantry": "Réserves",
+      "history": "Récemment utilisés",
+      "produce": "Fruits et légumes",
+      "bakery": "Pain et viennoiseries",
+      "dairy": "Lait et fromage",
+      "meatFish": "Viande et poisson",
+      "ingredients": "Ingrédients et épices",
+      "frozen": "Surgelés et plats préparés",
+      "grains": "Céréales",
+      "snacks": "Snacks et confiseries",
+      "drinks": "Boissons",
+      "household": "Entretien de la maison",
+      "care": "Hygiène et santé",
+      "pets": "Animaux",
+      "diyGarden": "Bricolage et jardin"
+    }
   }
 }
