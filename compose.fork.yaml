@@ -1,0 +1,42 @@
+# Fork: runs this fork's prebuilt image (built by .github/workflows/fork-image.yml).
+#   docker compose -f compose.fork.yaml up -d
+# To build from the source in this folder instead, use the normal compose.yaml:
+#   docker compose up -d --build
+services:
+  family-planner:
+    image: "${LX_FAMILY_IMAGE:-ghcr.io/myst1crule/lx-family-planner}:${LX_FAMILY_VERSION:-fork-latest}"
+    pull_policy: always
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      TZ: "${TZ:-Europe/Berlin}"
+      APP_LANGUAGE: "${APP_LANGUAGE:-de}"
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      DATABASE_FILE: /app/data/family_planner.sqlite
+      LEGACY_DATABASE_FILE: /app/data/family_db.json
+    ports:
+      - "${HOST_PORT:-3001}:3001"
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

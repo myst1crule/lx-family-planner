@@ -6,6 +6,9 @@
   <strong>English</strong> · <a href="README.de.md">Deutsch</a>
 </p>
 
+> **This fork** adds API tokens and webhooks, Home Assistant sensors, Todoist sync
+> and two-way Google Calendar sync. Setup and deployment: [docs/FORK.md](docs/FORK.md).
+
 <p align="center">
   <a href="https://lxfamily.de/"><img alt="Visit lxfamily.de" src="https://img.shields.io/badge/WEBSITE-LXFAMILY.DE-19332F?style=for-the-badge"></a>
   <a href="https://demo.lxfamily.de/"><img alt="Open the live demo" src="https://img.shields.io/badge/LIVE_DEMO-OPEN-E75D4A?style=for-the-badge"></a>
