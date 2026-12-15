@@ -46,8 +46,9 @@ test('wall display shows family tasks, saves its theme and switches to a child w
   await page.goto('/?view=tasks');
   const notes = page.locator('.release-notes-confirm');
   if (await notes.isVisible()) await notes.click();
-  await page.getByRole('button', { name: 'Menü öffnen' }).click();
-  await page.getByRole('dialog', { name: 'Menü' }).getByRole('button', { name: 'Aufgaben & Sterne', exact: true }).click();
+  // A locked tablet hides the menu; its sections are in the dock instead.
+  await expect(page.getByRole('button', { name: 'Menü öffnen' })).toBeHidden();
+  await page.locator('.fork-tablet-dock').getByRole('button', { name: /^Aufgaben/ }).click();
   await expect(page.getByText('Child family task', { exact: true })).toBeVisible();
   await expect(page.locator('.wall-display-badge')).toBeVisible();
   await page.getByRole('button', { name: 'Themenwelt wählen' }).click();
