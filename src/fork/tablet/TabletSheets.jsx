@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useFamily } from '../../context/FamilyContext';
 import { displayShoppingItemIcon } from '../../../shared/shoppingItemIcons.js';
 import { forkRequest } from '../forkApi';
+import { TabletPeopleSettings } from './TabletPeople';
 import {
   EXIT_GUARDS,
   IDLE_MINUTES,
@@ -321,6 +322,8 @@ export function TabletSettingsSheet({ tabs, isWall, onClose, onLeave, onSwitchPr
             })}
           </div>
         </fieldset>
+
+        <TabletPeopleSettings />
 
         <fieldset>
           <legend>{t('tablet.settings.display')}</legend>

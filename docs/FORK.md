@@ -444,6 +444,7 @@ The **Tablet** button at the bottom right opens the device's settings:
 | --- | --- |
 | What may be changed | Check off tasks, tick off shopping items, add to the shopping list, add events. Switched-off actions are refused in every section on this tablet, not only on the home screen. |
 | Sections | Which sections appear. Family Cloud, Family Mail and the Parent Hub are left out until ticked. |
+| Who is shown | Whose events, tasks and routines appear, chosen separately for each. Applies in every section, with a note at the top. Family-wide events always stay; children signed in on the tablet always see their own items. |
 | Text and button size | 100 to 150 %. |
 | Back to the home screen | After 1 to 10 minutes without a touch, or never. |
 | Keep the screen on | Uses the browser's Wake Lock. Needs an `https://` address. |
@@ -486,7 +487,7 @@ files contain only small hooks, so merge conflicts, if any, are in these spots:
 | File | Fork change |
 | --- | --- |
 | `server/app.js` | import of `./fork/index.js`; `createForkIntegrations(...)`; `app.use(fork.apiTokenMiddleware)` after the session middleware; `fork.registerRoutes(app)`; `startBackgroundJobs()` in `startServer`; the wall-display check in `protectWallDisplay` and on `/api/tasks/:taskId/complete-as`; the shopping catalog language (lines marked `// fork`) |
-| `src/App.jsx` | `<ForkTabletShell />` and the tablet class on the app container |
+| `src/App.jsx` | `<ForkTabletShell />`, `<TabletPeopleNote />` and the tablet class on the app container |
 | `src/components/Header.jsx` | the tablet button uses `useForkTabletHeader()` |
 | `src/components/Dashboard/KitchenTabletView.jsx` | quick actions and task ticking follow the tablet's options |
 | `src/context/FamilyContext.jsx` | `useForkTabletGuards(value)` around the context value |

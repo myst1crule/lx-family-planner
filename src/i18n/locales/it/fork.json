@@ -322,6 +322,15 @@
       "deviceIntro": "Start tablet mode with the tablet button in the top bar. The lock button at the right end of the bottom bar opens that device's settings: how to leave tablet mode, what may be changed, which sections appear, text size and keeping the screen on.",
       "deviceOn": "Tablet mode is on",
       "deviceStart": "Start tablet mode on this device"
+    },
+    "people": {
+      "title": "Chi viene mostrato",
+      "hint": "Scegli di chi mostrare gli elementi su questo tablet. Gli eventi di tutta la famiglia restano sempre visibili.",
+      "everyone": "Tutti",
+      "events": "Eventi",
+      "tasks": "Attività",
+      "routines": "Routine",
+      "only": "Mostra solo:"
     }
   },
   "shoppingSync": {

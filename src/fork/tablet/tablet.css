@@ -547,3 +547,19 @@ body:has(.modal-backdrop) .fork-tablet-dock {
   gap: 10px;
   max-width: 640px;
 }
+
+/* --- Whose events, tasks and routines are shown -------------------------- */
+.fork-tablet-people {
+  display: grid;
+  gap: 8px;
+}
+
+.fork-tablet-people-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}

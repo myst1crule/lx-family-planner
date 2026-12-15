@@ -322,6 +322,15 @@
       "deviceIntro": "Starte den Tablet-Modus mit der Tablet-Taste in der oberen Leiste. Die Schloss-Taste am rechten Ende der unteren Leiste öffnet die Einstellungen des Geräts: wie man den Tablet-Modus verlässt, was geändert werden darf, welche Bereiche erscheinen, Schriftgröße und eingeschalteter Bildschirm.",
       "deviceOn": "Tablet-Modus ist an",
       "deviceStart": "Tablet-Modus auf diesem Gerät starten"
+    },
+    "people": {
+      "title": "Wer wird angezeigt?",
+      "hint": "Wähle je Bereich, wessen Einträge dieses Tablet zeigt. Termine für die ganze Familie bleiben immer sichtbar.",
+      "everyone": "Alle",
+      "events": "Termine",
+      "tasks": "Aufgaben",
+      "routines": "Routinen",
+      "only": "Nur angezeigt:"
     }
   },
   "shoppingSync": {

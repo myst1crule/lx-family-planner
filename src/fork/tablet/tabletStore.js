@@ -3,6 +3,7 @@
 // Nothing here is a security boundary: for a tablet that must not change
 // things, use a wall-display profile, whose limits the server enforces.
 import { useSyncExternalStore } from 'react';
+import { normalizePeople } from '../../../shared/tabletPeople.js';
 import { forkRequest } from '../forkApi';
 
 const STORAGE_KEY = 'lx_fork_tablet_v1';
@@ -18,6 +19,8 @@ export const DEFAULT_TABLET_SETTINGS = Object.freeze({
   exitGuard: 'hold',
   // null = every section the profile may open, except the private ones.
   sections: null,
+  // Whose events, tasks and routines are shown (shared/tabletPeople.js).
+  people: Object.freeze(normalizePeople(null)),
   checkTasks: true,
   checkShopping: true,
   addShopping: true,
@@ -44,6 +47,7 @@ function normalize(raw) {
     sections: Array.isArray(value.sections)
       ? value.sections.filter(entry => typeof entry === 'string').slice(0, 40)
       : null,
+    people: normalizePeople(value.people),
     checkTasks: flag('checkTasks'),
     checkShopping: flag('checkShopping'),
     addShopping: flag('addShopping'),

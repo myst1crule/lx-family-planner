@@ -69,7 +69,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 - Dashboard tiles per profile and device: order, visibility, compact view
 - Separate interface for children, with six worlds; pet dashboard
 - Adult themes, plain themes and a custom theme (colours and corner radii)
-- Tablet mode that stays on, with a lock, per-tablet permissions, text size and return to home (**fork**)
+- Tablet mode that stays on, with a lock, per-tablet permissions, a choice of whose events, tasks and routines to show, text size and return to home (**fork**)
 - YouTube and Spotify widgets approved by parents
 - German, English, French, Spanish, Italian, Dutch, Polish and Simplified Chinese
 

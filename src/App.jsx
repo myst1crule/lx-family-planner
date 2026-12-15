@@ -17,6 +17,7 @@ import AppUpdateBanner from './components/AppUpdateBanner';
 import IOSInstallPrompt from './components/IOSInstallPrompt';
 import { canAccessAppView, isWallProfile } from './constants/roles';
 import ForkTabletShell from './fork/tablet/ForkTabletShell'; // fork
+import TabletPeopleNote from './fork/tablet/TabletPeople'; // fork
 import { useForkTabletClass } from './fork/tablet/tabletHooks'; // fork
 import {
   getStoredServerUrl,
@@ -269,6 +270,7 @@ function MainContent() {
       <NotificationPermissionBanner />
 
       <main className="content-wrapper">
+        <TabletPeopleNote /> {/* fork: whose items this tablet shows */}
         <Suspense fallback={<ViewLoading />}>
           {activeTab === 'dashboard' && <PersonalDashboard />}
           {activeTab === 'chat' && <FamilyChatView />}

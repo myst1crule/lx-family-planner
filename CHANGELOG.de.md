@@ -7,6 +7,7 @@ Alle wichtigen Änderungen am LX Family Planner werden hier festgehalten.
 - Eigene Designs: **Vorschau** und **Speichern** brachen mit einem `ReferenceError` ab. Behoben.
 - Routinen auch für Erwachsene und Wochentage für jede Routine. Die Tage lassen sich jederzeit direkt an der Routine ändern; freie Tage unterbrechen keine Serie.
 - Routinen: einzelne Tage für zwei Wochen planen, Erinnerung bei offenen Schritten, Abhaken auf Dashboard und Tablet.
+- Tablet-Modus: je Tablet wählen, wessen Termine, Aufgaben und Routinen angezeigt werden.
 - Grocy: Die Kachel „Bald aufbrauchen“ zeigt ablaufende Lebensmittel mit passenden Rezepten.
 - Home Assistant: `sensor.lx_family_open_routines` und `routine.*`-Ereignisse.
 - Aufgaben können sich jedes Quartal oder jedes Jahr wiederholen.
