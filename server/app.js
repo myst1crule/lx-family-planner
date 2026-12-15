@@ -81,6 +81,8 @@ import {
   fetchPinnedTarget,
   resolvePinnedTarget
 } from './pinnedFetch.js';
+// fork: this fork's integrations live in server/fork (see docs/FORK.md)
+import { createForkIntegrations } from './fork/index.js';
 import {
   resolveMediaPreview,
   safeCoverUrl
@@ -5099,6 +5101,19 @@ export function createApp() {
       reason
     });
   };
+  // fork: webhooks, API tokens, Home Assistant sensors, Todoist, Google Calendar
+  const fork = createForkIntegrations({
+    requireAuth,
+    requireAdult,
+    cleanText,
+    encryptJson,
+    decryptJson,
+    publishFamilyChange,
+    queueNotificationChannels,
+    appVersion: APP_VERSION,
+    publicAppUrl: PUBLIC_APP_URL
+  });
+  app.locals.fork = fork;
   let dashboardCoverRefreshRunning = false;
   app.locals.runDashboardCoverRefresh = async () => {
     if (dashboardCoverRefreshRunning || process.env.NODE_ENV === 'test') {
@@ -5997,6 +6012,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: JSON_LIMIT }));
   app.use(sessionMiddleware);
+  app.use(fork.apiTokenMiddleware); // fork
   app.use(protectReadOnlyDemo);
   app.use(protectWallDisplay);
 
@@ -11911,6 +11927,8 @@ export function createApp() {
     res.status(201).json({ success: true, record });
   });
 
+  fork.registerRoutes(app); // fork
+
   const serveApkFile = (_req, res) => {
     const release = availableApkRelease();
     if (!release) {
@@ -12036,6 +12054,7 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
     beginRestore.unref();
     return true;
   };
+  app.locals.fork.startBackgroundJobs(); // fork
   const calendarSyncTimer = setInterval(() => {
     void syncAllCalendarSubscriptions();
   }, CALENDAR_SYNC_INTERVAL_MS);

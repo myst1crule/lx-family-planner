@@ -257,6 +257,9 @@ async function request(pathname, options = {}, expectedStatus = 200) {
 
 after(async () => {
   app.locals.stopHomeAssistantSockets?.();
+  // fork: a pending Nextcloud debounce timer otherwise fires after close().
+  app.locals.stopNextcloudSyncDebounces?.();
+  app.locals.fork?.stop?.();
   await Promise.all([
     new Promise(resolve => server.close(resolve)),
     new Promise(resolve => gotifyServer.close(resolve)),

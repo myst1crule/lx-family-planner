@@ -10,6 +10,16 @@ import {
 import { DatabaseSync } from 'node:sqlite';
 import { nextTaskDueDate } from '../shared/taskRecurrence.js';
 import { repairFamiliesWithoutAdmin } from './adminRecovery.js';
+// fork: change hub for the fork's integrations (see server/fork/changeHub.js)
+import {
+  beginChangeTransaction,
+  changeListenersActive,
+  commitChangeTransaction,
+  emitNotificationCreated,
+  emitRecordChange,
+  rollbackChangeTransaction,
+  withoutChangeEvents
+} from './fork/changeHub.js';
 
 const DATABASE_FILE = process.env.DATABASE_FILE
   ? path.resolve(process.env.DATABASE_FILE)
@@ -806,14 +816,30 @@ applySchemaMigration(19, 'Persoenliche Nextcloud-Kalenderziele', () => {
 
 function withTransaction(work) {
   database.exec('BEGIN IMMEDIATE');
+  beginChangeTransaction(); // fork
   try {
     const result = work();
     database.exec('COMMIT');
+    commitChangeTransaction(); // fork
     return result;
   } catch (error) {
+    rollbackChangeTransaction(); // fork
     database.exec('ROLLBACK');
     throw error;
   }
+}
+
+// fork: reads a record without normalisation side effects, only when a fork
+// integration listens for changes.
+function forkPreviousRecord(familyId, type, id) {
+  if (!changeListenersActive()) return null;
+  const row = database
+    .prepare(`
+      SELECT * FROM family_records
+      WHERE family_id = ? AND type = ? AND id = ?
+    `)
+    .get(familyId, type, id);
+  return row ? parseRecordRow(row) : null;
 }
 
 export function hashSecret(secret) {
@@ -1652,6 +1678,7 @@ export function createRecord(familyId, type, record) {
         now
       );
     bumpFamilyVersion(familyId);
+    emitRecordChange({ familyId, type, id: normalized.id, action: 'created', record: normalized }); // fork
     return normalized;
   });
 }
@@ -1660,6 +1687,7 @@ export function upsertRecord(familyId, type, record, { bump = true } = {}) {
   assertRecordType(type);
   const normalized = normalizeRecord(type, record, familyId);
   const now = Date.now();
+  const forkPrevious = forkPreviousRecord(familyId, type, normalized.id); // fork
   database
     .prepare(`
       INSERT INTO family_records(
@@ -1679,6 +1707,17 @@ export function upsertRecord(familyId, type, record, { bump = true } = {}) {
       now
     );
   if (bump) bumpFamilyVersion(familyId);
+  // fork
+  if (!forkPrevious || JSON.stringify(forkPrevious) !== JSON.stringify(normalized)) {
+    emitRecordChange({
+      familyId,
+      type,
+      id: normalized.id,
+      action: forkPrevious ? 'updated' : 'created',
+      record: normalized,
+      previous: forkPrevious
+    });
+  }
   return normalized;
 }
 
@@ -1716,6 +1755,7 @@ export function updateRecord(familyId, type, id, changes) {
 export function deleteRecord(familyId, type, id) {
   assertRecordType(type);
   return withTransaction(() => {
+    const forkPrevious = forkPreviousRecord(familyId, type, id); // fork
     const result = database
       .prepare(`
         DELETE FROM family_records
@@ -1723,6 +1763,7 @@ export function deleteRecord(familyId, type, id) {
       `)
       .run(familyId, type, id);
     if (result.changes > 0) bumpFamilyVersion(familyId);
+    if (result.changes > 0) emitRecordChange({ familyId, type, id, action: 'deleted', previous: forkPrevious }); // fork
     return result.changes > 0;
   });
 }
@@ -1776,6 +1817,7 @@ function archiveRecordInTransaction(familyId, type, id, deletedByMemberId, now) 
       WHERE family_id = ? AND type = ? AND id = ?
     `).run(familyId, type, id);
     bumpFamilyVersion(familyId);
+    emitRecordChange({ familyId, type, id, action: 'deleted', previous: JSON.parse(row.data_json) }); // fork
     return {
       id: recycleId,
       type,
@@ -1847,6 +1889,7 @@ export function restoreRecycledRecord(familyId, recycleId) {
     );
     database.prepare('DELETE FROM recycle_bin_records WHERE id = ?').run(recycleId);
     bumpFamilyVersion(familyId);
+    emitRecordChange({ familyId, type: row.record_type, id: row.record_id, action: 'created', record: JSON.parse(row.data_json) }); // fork
     return {
       status: 'restored',
       type: row.record_type,
@@ -1882,6 +1925,8 @@ export function deleteTaskRecords(
     `);
     deleteIds.forEach(id => remove.run(familyId, id));
     if (deleteIds.length) bumpFamilyVersion(familyId);
+    const forkTasks = new Map(tasks.map(task => [task.id, task])); // fork
+    deleteIds.forEach(id => emitRecordChange({ familyId, type: 'tasks', id, action: 'deleted', previous: forkTasks.get(id) })); // fork
     return {
       deleted: deleteIds.length,
       records: listRecords(familyId, 'tasks')
@@ -2902,17 +2947,34 @@ export function replaceRecordsBySource(familyId, type, source, records) {
       WHERE family_id = ? AND type = ? AND id = ?
     `);
     removeIds.forEach(id => remove.run(familyId, type, id));
-    const inserted = records.map(record =>
+    // fork: diff instead of reporting every replaced record as new
+    const inserted = withoutChangeEvents(() => records.map(record =>
       upsertRecord(
         familyId,
         type,
         { ...record, source },
         { bump: false }
       )
-    );
+    ));
     bumpFamilyVersion(familyId);
+    emitReplacedRecordChanges(familyId, type, existing, removeIds, inserted); // fork
     return inserted;
   });
+}
+
+// fork
+function emitReplacedRecordChanges(familyId, type, existing, removeIds, inserted) {
+  if (!changeListenersActive()) return;
+  const before = new Map(existing.map(record => [record.id, record]));
+  const insertedIds = new Set(inserted.map(record => record.id));
+  for (const record of inserted) {
+    const previous = removeIds.includes(record.id) ? before.get(record.id) : null;
+    if (previous && JSON.stringify(previous) === JSON.stringify(record)) continue;
+    emitRecordChange({ familyId, type, id: record.id, action: previous ? 'updated' : 'created', record, previous });
+  }
+  for (const id of removeIds) {
+    if (!insertedIds.has(id)) emitRecordChange({ familyId, type, id, action: 'deleted', previous: before.get(id) });
+  }
 }
 
 export function getBootstrap(familyId) {
@@ -3348,6 +3410,18 @@ export function createInboxNotifications(
       .run(familyId, now - 1000 * 60 * 60 * 24 * 90);
 
     if (created.length) bumpFamilyVersion(familyId);
+    // fork
+    if (created.length) {
+      emitNotificationCreated({
+        familyId,
+        eventKey,
+        title,
+        body,
+        url,
+        priority,
+        memberIds: created.map(entry => entry.memberId)
+      });
+    }
     return created;
   });
 }
@@ -4264,6 +4338,7 @@ export function toggleTaskRecord(
           WHERE family_id = ? AND type = 'tasks' AND id = ?
         `)
         .run(familyId, unusedNextTask.id);
+      emitRecordChange({ familyId, type: 'tasks', id: unusedNextTask.id, action: 'deleted', previous: unusedNextTask }); // fork
     }
     const updatedTask = upsertRecord(
       familyId,
