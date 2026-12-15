@@ -70,6 +70,8 @@
     },
     "streak_one": "🔥 {{count}} day in a row",
     "streak_other": "🔥 {{count}} days in a row",
+    "weekdays": "Applies on these days",
+    "notToday": "Not today",
     "deleteAria": "Delete routine",
     "emptyTitle": "No routine yet",
     "emptyText": "A good routine takes the stress out of mornings and evenings.",

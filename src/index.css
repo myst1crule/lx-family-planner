@@ -18302,6 +18302,12 @@ textarea {
 .routine-steps button.done { border-color: color-mix(in srgb, var(--journey-mint) 50%, var(--border-color)); background: color-mix(in srgb, var(--journey-mint) 10%, var(--bg-card)); }
 .routine-steps button.done i { background: var(--journey-mint); color: #fff; animation: routine-pop .32s ease; }
 @keyframes routine-pop { 50% { transform: scale(1.22) rotate(-6deg); } }
+.routine-card.is-off-today > :not(.routine-weekdays, footer) { opacity: .55; }
+.routine-weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
+.routine-card .routine-weekdays { margin-top: 13px; }
+.routine-weekdays button { min-width: 42px; padding: 7px 8px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-muted); font-size: .72rem; font-weight: 800; cursor: pointer; }
+.routine-weekdays button.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, var(--bg-card)); color: var(--text-main); }
+.routine-weekdays button:disabled { cursor: default; }
 .routine-card > footer { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; color: var(--text-muted); font-size: .72rem; font-weight: 800; }
 .routine-card > footer button { padding: 6px; border: 0; background: transparent; color: var(--danger); cursor: pointer; }
 

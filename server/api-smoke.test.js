@@ -2267,6 +2267,37 @@ test('family flow stays isolated, authorized and internally consistent', async (
     201
   );
   assert.equal(routine.body.record.steps.length, 2);
+  assert.deepEqual(routine.body.record.weekdays, [0, 1, 2, 3, 4, 5, 6]);
+
+  const adultRoutine = await request(
+    '/api/resources/dailyRoutines',
+    {
+      method: 'POST',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({
+        memberId: adult.id,
+        title: 'Frühschicht',
+        weekdays: [1, 3],
+        steps: [{ id: 'coffee', title: 'Kaffee' }]
+      })
+    },
+    201
+  );
+  assert.deepEqual(adultRoutine.body.record.weekdays, [1, 3]);
+  const movedRoutine = await request(
+    `/api/resources/dailyRoutines/${adultRoutine.body.record.id}`,
+    {
+      method: 'PATCH',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({ weekdays: [2, 4, 5] })
+    }
+  );
+  assert.deepEqual(movedRoutine.body.record.weekdays, [2, 4, 5]);
+  assert.equal(movedRoutine.body.record.title, 'Frühschicht');
+  await request(`/api/resources/dailyRoutines/${adultRoutine.body.record.id}`, {
+    method: 'DELETE',
+    headers: authenticatedHeaders
+  });
 
   const schoolItem = await request(
     '/api/resources/schoolItems',

@@ -6,6 +6,9 @@ German version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
 ## [Unreleased]
 
+- Fix custom themes: **Preview** and **Save** failed with a `ReferenceError`.
+- Routines for adults, and weekdays for every routine. The days can be changed on the routine at any time; days off do not break a streak.
+
 ## [1.22.2] — 2026-11-05
 
 - Add full-text calendar search across event titles, locations and notes. Multiple terms are combined, and past matching events stay discoverable without changing the normal calendar view.

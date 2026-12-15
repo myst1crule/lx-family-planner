@@ -70,6 +70,8 @@
     },
     "streak_one": "🔥 连续{{count}}天",
     "streak_other": "🔥 连续{{count}}天",
+    "weekdays": "适用日期",
+    "notToday": "今天不适用",
     "deleteAria": "删除日常",
     "emptyTitle": "还没有日常安排",
     "emptyText": "好的日常安排能让早晨和晚上轻松不慌。",

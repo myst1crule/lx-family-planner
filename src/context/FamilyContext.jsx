@@ -44,6 +44,8 @@ import { mealBelongsToWeek, weekStartFor } from '../utils/mealPlanWeek.js';
 import { birthdayEventsForMembers } from '../../shared/birthdays.js';
 import { expandCalendarEventSeries } from '../../shared/calendarRecurrence.js';
 import { shoppingItemIcon } from '../../shared/shoppingItemIcons.js';
+import { parseCustomThemeCss } from '../../shared/customThemeCss.js';
+import { CUSTOM_THEME_ID } from '../constants/themes';
 import {
   DEFAULT_PUBLIC_ACCESS,
   EMPTY_INTEGRATIONS,

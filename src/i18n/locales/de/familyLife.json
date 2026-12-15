@@ -70,6 +70,8 @@
     },
     "streak_one": "🔥 {{count}} Tag in Folge",
     "streak_other": "🔥 {{count}} Tage in Folge",
+    "weekdays": "Gilt an diesen Tagen",
+    "notToday": "Heute nicht",
     "deleteAria": "Routine löschen",
     "emptyTitle": "Noch keine Routine",
     "emptyText": "Ein guter Ablauf nimmt morgens und abends den Stress raus.",

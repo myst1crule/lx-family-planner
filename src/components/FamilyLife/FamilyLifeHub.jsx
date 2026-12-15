@@ -37,7 +37,9 @@ import { useFamily } from '../../context/FamilyContext';
 import {
   canManageFamily,
   isChildProfile,
-  isManagedProfile
+  isManagedProfile,
+  isPetProfile,
+  isWallProfile
 } from '../../constants/roles';
 import {
   formatCurrency,
@@ -50,6 +52,11 @@ import {
   normalizeSchoolSubjectKey,
   resolveSchoolSubjectColor
 } from '../../../shared/schoolSubjectColors.js';
+import {
+  normalizeRoutineWeekdays,
+  routineAppliesOn,
+  routineStreak
+} from '../../../shared/routineSchedule.js';
 import { resolveSchoolLesson } from '../../../shared/schoolTimetable.js';
 import SchoolTimetableTemplate from './SchoolTimetableTemplate';
 
@@ -117,23 +124,44 @@ function dateKeyForWeekday(weekday, { next = false } = {}) {
   return localDateKey(date);
 }
 
-function routineStreak(routine) {
-  let streak = 0;
-  const cursor = new Date();
-  for (let index = 0; index < 45; index += 1) {
-    const key = localDateKey(cursor);
-    const completed = new Set(routine.completions?.[key] || []);
-    if (completed.size !== routine.steps?.length) {
-      if (index === 0) {
-        cursor.setDate(cursor.getDate() - 1);
-        continue;
-      }
-      break;
-    }
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
+// Keeps a local draft so that several days can be tapped in quick succession.
+function RoutineWeekdays({ value, onChange }) {
+  const { t } = useTranslation('familyLife');
+  const saved = normalizeRoutineWeekdays(value);
+  const savedKey = saved.join();
+  const [draft, setDraft] = useState(saved);
+  useEffect(() => setDraft(saved), [savedKey]);
+  const shortNames = getWeekdayNames('short', false);
+  const longNames = getWeekdayNames('long', false);
+
+  const toggle = async day => {
+    const next = normalizeRoutineWeekdays(
+      draft.includes(day)
+        ? draft.filter(entry => entry !== day)
+        : [...draft, day]
+    );
+    setDraft(next);
+    if ((await onChange(next)) === null) setDraft(saved);
+  };
+
+  return (
+    <div className="routine-weekdays" role="group" aria-label={t('routines.weekdays')}>
+      {[1, 2, 3, 4, 5, 6, 0].map(day => {
+        const active = draft.includes(day);
+        return (
+          <button
+            type="button"
+            key={day}
+            className={active ? 'active' : ''}
+            aria-pressed={active}
+            aria-label={longNames[day]}
+            disabled={active && draft.length === 1}
+            onClick={() => toggle(day)}
+          >{shortNames[day]}</button>
+        );
+      })}
+    </div>
+  );
 }
 
 function PanelHeader({ kicker, title, icon: Icon, children }) {
@@ -198,10 +226,25 @@ export default function FamilyLifeHub() {
   const [selectedMemberId, setSelectedMemberId] = useState(
     isChildProfile(activeMember) ? activeMember.id : children[0]?.id || ''
   );
-  const selectedMember =
+  const [routineMemberId, setRoutineMemberId] = useState('');
+  const journeyMember =
     members.find(member => member.id === selectedMemberId) ||
     (isChildProfile(activeMember) ? activeMember : children[0]) ||
     activeMember;
+  // Routines are for everyone, the other sections only for children.
+  const inRoutines = section === 'routines';
+  const routineMembers = members
+    .filter(member =>
+      !isManagedProfile(member) && !isPetProfile(member) && !isWallProfile(member)
+    )
+    .sort((left, right) =>
+      Number(right.id === activeMember?.id) - Number(left.id === activeMember?.id)
+    );
+  const selectableMembers = inRoutines ? routineMembers : children;
+  const routineMember = isAdult
+    ? routineMembers.find(member => member.id === routineMemberId) || journeyMember
+    : activeMember;
+  const selectedMember = inRoutines ? routineMember : journeyMember;
   const selectedId = selectedMember?.id || '';
   const today = localDateKey();
   const weekdays = getWeekdayNames('long', false);
@@ -218,6 +261,7 @@ export default function FamilyLifeHub() {
     title: t('routines.defaults.title'),
     timeOfDay: 'morning',
     icon: '☀️',
+    weekdays: normalizeRoutineWeekdays(),
     steps: t('routines.defaults.steps')
   });
   const [goalForm, setGoalForm] = useState({
@@ -311,9 +355,13 @@ export default function FamilyLifeHub() {
     });
   }, [settings?.updatedAt]);
 
-  const myRoutines = dailyRoutines.filter(
-    routine => routine.memberId === selectedId && routine.active !== false
-  );
+  const myRoutines = dailyRoutines
+    .filter(
+      routine => routine.memberId === selectedId && routine.active !== false
+    )
+    .sort((left, right) =>
+      Number(routineAppliesOn(right, today)) - Number(routineAppliesOn(left, today))
+    );
   const mySchoolItems = schoolItems.filter(item => item.memberId === selectedId);
   const selectedKidProfile = kidProfiles.find(
     profile => profile.memberId === selectedId
@@ -468,6 +516,7 @@ export default function FamilyLifeHub() {
       title: routineForm.title,
       icon: routineForm.icon,
       timeOfDay: routineForm.timeOfDay,
+      weekdays: routineForm.weekdays,
       steps
     });
     if (created) setRoutineForm(previous => ({ ...previous, title: '' }));
@@ -747,15 +796,17 @@ export default function FamilyLifeHub() {
           <i>☀️</i><i>🎒</i><i>⭐</i>
         </div>
         <div className="family-life-person">
-          {isAdult && children.length > 0 ? (
+          {isAdult && selectableMembers.length > 0 ? (
             <label>
               <span>{t('hero.viewFor')}</span>
               <select
                 value={selectedId}
-                onChange={event => setSelectedMemberId(event.target.value)}
+                onChange={event =>
+                  (inRoutines ? setRoutineMemberId : setSelectedMemberId)(event.target.value)
+                }
               >
-                {children.map(child => (
-                  <option key={child.id} value={child.id}>{child.name}</option>
+                {selectableMembers.map(member => (
+                  <option key={member.id} value={member.id}>{member.name}</option>
                 ))}
               </select>
             </label>
@@ -941,12 +992,16 @@ export default function FamilyLifeHub() {
                 const percent = Math.round(
                   (completed.size / Math.max(1, routine.steps?.length || 1)) * 100
                 );
+                const appliesToday = routineAppliesOn(routine, today);
                 return (
-                  <article className="routine-card" key={routine.id}>
+                  <article
+                    className={`routine-card${appliesToday ? '' : ' is-off-today'}`}
+                    key={routine.id}
+                  >
                     <header>
                       <span>{routine.icon || '☀️'}</span>
                       <div>
-                        <small>{routine.timeOfDay === 'evening' ? t('routines.timeOfDay.evening') : routine.timeOfDay === 'afternoon' ? t('routines.timeOfDay.afternoon') : t('routines.timeOfDay.morning')}</small>
+                        <small>{routine.timeOfDay === 'evening' ? t('routines.timeOfDay.evening') : routine.timeOfDay === 'afternoon' ? t('routines.timeOfDay.afternoon') : t('routines.timeOfDay.morning')}{!appliesToday && ` · ${t('routines.notToday')}`}</small>
                         <h3>{routine.title}</h3>
                       </div>
                       <strong>{percent}%</strong>
@@ -965,6 +1020,14 @@ export default function FamilyLifeHub() {
                         </button>
                       ))}
                     </div>
+                    {isAdult && (
+                      <RoutineWeekdays
+                        value={routine.weekdays}
+                        onChange={weekdays =>
+                          updateFamilyLifeRecord('dailyRoutines', routine.id, { weekdays })
+                        }
+                      />
+                    )}
                     <footer>
                       <span>{t('routines.streak', { count: routineStreak(routine) })}</span>
                       {isAdult && (
@@ -1017,6 +1080,10 @@ export default function FamilyLifeHub() {
                     >{icon}</button>
                   ))}
                 </div>
+                <RoutineWeekdays
+                  value={routineForm.weekdays}
+                  onChange={weekdays => setRoutineForm(previous => ({ ...previous, weekdays }))}
+                />
                 <label>
                   <span>{t('routines.workshop.stepsLabel')}</span>
                   <textarea

@@ -19,6 +19,7 @@ import { previewCalendarImport } from '../shared/icsImport.js';
 import { archiveCalendarImport } from './database.js';
 import { eventAudienceIds } from '../shared/calendarAudience.js';
 import { parseCustomThemeCss } from '../shared/customThemeCss.js';
+import { normalizeRoutineWeekdays } from '../shared/routineSchedule.js';
 import {
   nextBirthdayEvent,
   normalizeBirthDate
@@ -4665,9 +4666,13 @@ function sanitizeFamilyLifeRecord(req, type, value, existing = null) {
   const input = ensureObject(value);
   const now = Date.now();
   if (type === 'dailyRoutines') {
-    const member = familyLifeMember(req, input.memberId, {
-      childrenOnly: true
-    });
+    const member = familyLifeMember(req, input.memberId);
+    // Managed people and wall displays cannot tick off their own routine.
+    if (member.isManaged || member.role === 'wall') {
+      const error = new Error(translate('errors.familyProfileNotFound'));
+      error.statusCode = 400;
+      throw error;
+    }
     const steps = (Array.isArray(input.steps) ? input.steps : [])
       .slice(0, 16)
       .map((step, index) => ({
@@ -4693,6 +4698,7 @@ function sanitizeFamilyLifeRecord(req, type, value, existing = null) {
       timeOfDay: ['morning', 'afternoon', 'evening'].includes(input.timeOfDay)
         ? input.timeOfDay
         : 'morning',
+      weekdays: normalizeRoutineWeekdays(input.weekdays),
       steps,
       completions:
         existing?.completions &&

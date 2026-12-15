@@ -140,9 +140,9 @@ set `WEBDAV_ALLOW_PRIVATE_HOSTS=true` explicitly in the LX environment.
 - **Your infrastructure:** encrypted integration secrets, consistent backups,
   migration simulation, data-integrity checks and an optional Family Cloud.
 
-The complete feature and operations guide is available in the
-**[German documentation](README.de.md)** while the English guide is being
-expanded.
+See the **[full feature list](docs/FEATURES.md)**. The complete operations guide is
+available in the **[German documentation](README.de.md)** while the English guide
+is being expanded.
 
 ## Install LX Family
 

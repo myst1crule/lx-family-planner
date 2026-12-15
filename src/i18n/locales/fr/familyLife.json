@@ -70,6 +70,8 @@
     },
     "streak_one": "🔥 {{count}} jour d'affilée",
     "streak_other": "🔥 {{count}} jours d'affilée",
+    "weekdays": "S'applique ces jours-là",
+    "notToday": "Pas aujourd'hui",
     "deleteAria": "Supprimer la routine",
     "emptyTitle": "Pas encore de routine",
     "emptyText": "Une bonne routine enlève le stress des matins et des soirs.",

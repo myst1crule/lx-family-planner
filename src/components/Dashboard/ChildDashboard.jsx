@@ -33,6 +33,7 @@ import { formatCurrency } from '../../utils/formatting';
 import HomeAssistantWidget from './HomeAssistantWidget';
 import MediaCover from './MediaCover';
 import RewardIcon from '../Tasks/RewardIcon';
+import { routineAppliesOn } from '../../../shared/routineSchedule.js';
 import { eventIsForMember } from '../../../shared/calendarAudience.js';
 import { taskIsAvailableToMember } from '../../../shared/taskAssignments.js';
 import { taskIsVisibleOnDate } from '../../../shared/taskVisibility.js';
@@ -150,7 +151,8 @@ export default function ChildDashboard() {
   const myRoutines = dailyRoutines.filter(
     routine =>
       routine.memberId === activeMember?.id &&
-      routine.active !== false
+      routine.active !== false &&
+      routineAppliesOn(routine, today)
   );
   const routineSteps = myRoutines.flatMap(routine => routine.steps || []);
   const completedRoutineSteps = myRoutines.reduce(

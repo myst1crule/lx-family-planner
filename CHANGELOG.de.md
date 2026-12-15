@@ -4,6 +4,9 @@ Alle wichtigen Änderungen am LX Family Planner werden hier festgehalten.
 
 ## [Unveröffentlicht]
 
+- Eigene Designs: **Vorschau** und **Speichern** brachen mit einem `ReferenceError` ab. Behoben.
+- Routinen auch für Erwachsene und Wochentage für jede Routine. Die Tage lassen sich jederzeit direkt an der Routine ändern; freie Tage unterbrechen keine Serie.
+
 ## [1.22.2] – 2026-11-05
 
 - Volltextsuche im Kalender über Titel, Ort und Notizen. Mehrere Suchbegriffe werden gemeinsam berücksichtigt; passende vergangene Termine bleiben auffindbar, ohne die normale Kalenderansicht zu verändern.

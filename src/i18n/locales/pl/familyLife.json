@@ -70,6 +70,8 @@
     },
     "streak_one": "🔥 {{count}} dzień z rzędu",
     "streak_other": "🔥 {{count}} dni z rzędu",
+    "weekdays": "Obowiązuje w te dni",
+    "notToday": "Nie dzisiaj",
     "deleteAria": "Usuń rutynę",
     "emptyTitle": "Brak rutyny",
     "emptyText": "Dobra rutyna zdejmuję stres z poranków i wieczorów.",
