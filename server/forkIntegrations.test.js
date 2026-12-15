@@ -507,6 +507,8 @@ test('Home Assistant receives sensors and events from LX', async () => {
   });
   assert.equal(enabled.bridge.enabled, true);
   assert.equal(enabled.bridge.entityPrefix, 'familie_test');
+  assert.ok(enabled.bridge.lastPushAt > 0, 'the response reports the push it just made');
+  assert.equal(enabled.bridge.lastError, '');
   assert.ok(haStates.has('sensor.familie_test_events_today'));
   assert.ok(haStates.has('sensor.familie_test_shopping_list'));
   assert.ok(haStates.has('sensor.familie_test_mia_stars'));
@@ -555,7 +557,7 @@ test('Todoist syncs chores and shopping in both directions', async () => {
     headers: session,
     body: { syncTasks: true, syncShopping: true }
   });
-  assert.equal(configured.todoist.tasksProjectName, 'LX Family – Aufgaben');
+  assert.equal(configured.todoist.tasksProjectName, 'LX Family – Tasks');
   const tasksProject = configured.todoist.tasksProjectId;
   const shoppingProject = configured.todoist.shoppingProjectId;
   const remoteTask = [...todoist.tasks.values()].find(task => task.content === 'Zimmer aufräumen');

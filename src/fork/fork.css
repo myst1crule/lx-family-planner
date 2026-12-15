@@ -1,0 +1,508 @@
+/* Fork integrations panel. Uses the app's theme tokens only, so every
+   theme (light, dark, custom) applies without extra rules. */
+.fork-integrations-panel {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--primary) 9%, transparent), transparent 32%),
+    var(--bg-card);
+}
+
+.fork-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.fork-tabs > button,
+.fork-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-main);
+  background: var(--bg-elevated);
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.fork-tabs > button.active,
+.fork-segmented > button.active {
+  color: var(--on-primary);
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.fork-segmented {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.fork-tab-body,
+.fork-section {
+  display: grid;
+  gap: 14px;
+}
+
+.fork-tab-body {
+  gap: 22px;
+}
+
+.fork-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.fork-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.fork-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.fork-form-grid > label,
+.fork-manual-calendar > label,
+.fork-fieldset label:not(.fork-switch) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fork-form-grid label > span,
+.fork-manual-calendar label > span,
+.fork-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.fork-label {
+  margin-bottom: 6px;
+}
+
+.fork-form-grid input,
+.fork-form-grid select,
+.fork-form-grid textarea,
+.fork-manual-calendar input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-main);
+  background: var(--field-bg);
+  font: inherit;
+}
+
+.fork-form-grid textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+}
+
+.fork-form-grid small,
+.fork-manual-calendar small {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.fork-wide {
+  grid-column: 1 / -1;
+}
+
+.fork-form-grid.fork-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fork-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.fork-switch,
+.fork-form-grid > label.fork-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.fork-switch > span,
+.fork-form-grid label.fork-switch > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fork-switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.fork-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.fork-fieldset .fork-form-grid {
+  align-items: start;
+}
+
+/* Collapse a section whose option is switched off. */
+.fork-fieldset:not(:has(> :not(legend))) {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.fork-fieldset > legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  font-weight: 850;
+}
+
+.fork-actions,
+.fork-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fork-icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  color: var(--text-main);
+  background: var(--bg-elevated);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fork-icon-button:disabled,
+.fork-chips button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.fork-icon-button.is-danger {
+  color: #fff;
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.fork-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fork-chips button {
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-main);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.fork-chips button.active {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--bg-elevated));
+}
+
+.fork-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fork-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+}
+
+.fork-list > li > div:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.fork-list > li.muted {
+  opacity: 0.62;
+}
+
+.fork-list small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.fork-calendar-list > li {
+  padding: 10px 12px;
+}
+
+.fork-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.fork-inline-editor {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 8px;
+}
+
+.fork-manual-calendar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.fork-manual-calendar > label {
+  flex: 1 1 280px;
+}
+
+.fork-manual-calendar > button {
+  margin-bottom: 22px;
+}
+
+.fork-secret-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border-color));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--warning) 8%, var(--bg-elevated));
+}
+
+.fork-secret-box p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.fork-secret-box .admin-text-button {
+  justify-self: start;
+  padding-left: 0;
+}
+
+.fork-secret-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fork-secret-value code {
+  flex: 1 1 260px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.fork-secret-value button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 11px;
+  color: var(--on-primary);
+  background: var(--primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fork-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.fork-code-list {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.78rem;
+}
+
+.fork-details {
+  padding: 10px 14px;
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+}
+
+.fork-details > summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.fork-details[open] > summary {
+  margin-bottom: 10px;
+}
+
+.fork-details > .fork-hint {
+  margin-bottom: 10px;
+}
+
+.fork-log {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+}
+
+.fork-log > li {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) minmax(80px, 1fr) minmax(120px, auto) minmax(0, 1.4fr);
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+}
+
+.fork-log > li.failed {
+  color: var(--danger);
+}
+
+.fork-log > li.retrying {
+  color: var(--warning);
+}
+
+.fork-callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+}
+
+.fork-callout > span {
+  display: grid;
+  gap: 3px;
+}
+
+.fork-callout small {
+  color: var(--text-muted);
+}
+
+.fork-sync-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.fork-error-text {
+  color: var(--danger);
+}
+
+.fork-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.fork-steps code {
+  overflow-wrap: anywhere;
+}
+
+.fork-loading {
+  display: flex;
+  justify-content: center;
+  padding: 18px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .fork-form-grid.fork-two {
+    grid-template-columns: 1fr;
+  }
+
+  .fork-log > li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .fork-manual-calendar > button {
+    margin-bottom: 0;
+  }
+}

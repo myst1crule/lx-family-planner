@@ -48,6 +48,7 @@ import RecycleBinSettings from './RecycleBinSettings';
 import FamilyTransferSettings from './FamilyTransferSettings';
 import ProblemReportsPanel from './ProblemReportsPanel';
 import WebPushSettings from './WebPushSettings';
+import ForkIntegrations from '../../fork/ForkIntegrations'; // fork
 
 const YOUNG_POSITIONS = POSITION_OPTIONS.filter(option =>
   ['child', 'teen'].includes(option.role)
@@ -592,6 +593,7 @@ export default function ParentAdmin({ onOpenFamilyTree }) {
         <GotifySettings />
         <NtfySettings />
         <HomeAssistantSettings />
+        <ForkIntegrations /> {/* fork */}
         <ProblemReportsPanel />
 
         <section className="admin-panel admin-media-panel">

@@ -279,7 +279,7 @@ export function createTodoistSync({ encryptJson, decryptJson, publishFamilyChang
       config.defaultMemberId = settings.defaultMemberId;
     }
     if (config.syncTasks) {
-      const project = await ensureProject(client, settings.tasksProjectId, 'LX Family – Aufgaben');
+      const project = await ensureProject(client, settings.tasksProjectId, forkMessage('todoistTasksProject'));
       if (String(project.id) !== String(config.tasksProjectId || '')) {
         clearMappings(familyId, 'tasks');
       }
@@ -287,7 +287,7 @@ export function createTodoistSync({ encryptJson, decryptJson, publishFamilyChang
       config.tasksProjectName = project.name || projectName(project.id);
     }
     if (config.syncShopping) {
-      const project = await ensureProject(client, settings.shoppingProjectId, 'LX Family – Einkauf');
+      const project = await ensureProject(client, settings.shoppingProjectId, forkMessage('todoistShoppingProject'));
       if (String(project.id) !== String(config.shoppingProjectId || '')) {
         clearMappings(familyId, 'shopping');
       }

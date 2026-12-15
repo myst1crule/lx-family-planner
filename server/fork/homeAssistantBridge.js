@@ -177,9 +177,14 @@ export function createHomeAssistantBridge({ decryptJson, fetchImpl }) {
     );
   }
 
+  // Status bookkeeping (last push, last error) stays in memory, because
+  // saving it would bump the family version on every push.
+  const quietStatus = new Map();
+
   function status(familyId) {
     const current = config(familyId);
     const conn = connection(familyId);
+    const quiet = quietStatus.get(familyId) || {};
     return {
       homeAssistantConnected: Boolean(conn),
       homeAssistantHost: conn ? new URL(conn.baseUrl).host : '',
@@ -188,8 +193,8 @@ export function createHomeAssistantBridge({ decryptJson, fetchImpl }) {
       publishSensors: current?.publishSensors !== false,
       fireEvents: current?.fireEvents !== false,
       eventTypes: current?.eventTypes || ['*'],
-      lastPushAt: current?.lastPushAt || 0,
-      lastError: current?.lastError || '',
+      lastPushAt: quiet.lastPushAt || current?.lastPushAt || 0,
+      lastError: quiet.lastError ?? current?.lastError ?? '',
       entities: publishedEntities.get(familyId) || []
     };
   }
@@ -246,8 +251,6 @@ export function createHomeAssistantBridge({ decryptJson, fetchImpl }) {
     }
   }
 
-  // Status bookkeeping must not bump the family version on every push.
-  const quietStatus = new Map();
   function saveConfigQuietly(familyId, changes) {
     quietStatus.set(familyId, { ...(quietStatus.get(familyId) || {}), ...changes });
   }
@@ -324,6 +327,7 @@ export function createHomeAssistantBridge({ decryptJson, fetchImpl }) {
       }
     }
     publishedEntities.delete(familyId);
+    quietStatus.delete(familyId);
     deleteIntegration(familyId, HA_BRIDGE_PROVIDER);
     return status(familyId);
   }
@@ -344,7 +348,7 @@ export function createHomeAssistantBridge({ decryptJson, fetchImpl }) {
   }
 
   return {
-    status: familyId => ({ ...status(familyId), ...(quietStatus.get(familyId) || {}) }),
+    status,
     enable,
     disable,
     runPush,

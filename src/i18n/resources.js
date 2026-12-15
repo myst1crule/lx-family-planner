@@ -16,6 +16,7 @@ import deDashboard from './locales/de/dashboard.json' with { type: 'json' };
 import deFamilyLife from './locales/de/familyLife.json' with { type: 'json' };
 import deFamilyMail from './locales/de/familyMail.json' with { type: 'json' };
 import deFamilyTree from './locales/de/familyTree.json' with { type: 'json' };
+import deFork from './locales/de/fork.json' with { type: 'json' };
 import deMeals from './locales/de/meals.json' with { type: 'json' };
 import deNotifications from './locales/de/notifications.json' with { type: 'json' };
 import deProfile from './locales/de/profile.json' with { type: 'json' };
@@ -37,6 +38,7 @@ import enDashboard from './locales/en/dashboard.json' with { type: 'json' };
 import enFamilyLife from './locales/en/familyLife.json' with { type: 'json' };
 import enFamilyMail from './locales/en/familyMail.json' with { type: 'json' };
 import enFamilyTree from './locales/en/familyTree.json' with { type: 'json' };
+import enFork from './locales/en/fork.json' with { type: 'json' };
 import enMeals from './locales/en/meals.json' with { type: 'json' };
 import enNotifications from './locales/en/notifications.json' with { type: 'json' };
 import enProfile from './locales/en/profile.json' with { type: 'json' };
@@ -58,6 +60,7 @@ import frDashboard from './locales/fr/dashboard.json' with { type: 'json' };
 import frFamilyLife from './locales/fr/familyLife.json' with { type: 'json' };
 import frFamilyMail from './locales/fr/familyMail.json' with { type: 'json' };
 import frFamilyTree from './locales/fr/familyTree.json' with { type: 'json' };
+import frFork from './locales/fr/fork.json' with { type: 'json' };
 import frMeals from './locales/fr/meals.json' with { type: 'json' };
 import frNotifications from './locales/fr/notifications.json' with { type: 'json' };
 import frProfile from './locales/fr/profile.json' with { type: 'json' };
@@ -79,6 +82,7 @@ import esDashboard from './locales/es/dashboard.json' with { type: 'json' };
 import esFamilyLife from './locales/es/familyLife.json' with { type: 'json' };
 import esFamilyMail from './locales/es/familyMail.json' with { type: 'json' };
 import esFamilyTree from './locales/es/familyTree.json' with { type: 'json' };
+import esFork from './locales/es/fork.json' with { type: 'json' };
 import esMeals from './locales/es/meals.json' with { type: 'json' };
 import esNotifications from './locales/es/notifications.json' with { type: 'json' };
 import esProfile from './locales/es/profile.json' with { type: 'json' };
@@ -100,6 +104,7 @@ import itDashboard from './locales/it/dashboard.json' with { type: 'json' };
 import itFamilyLife from './locales/it/familyLife.json' with { type: 'json' };
 import itFamilyMail from './locales/it/familyMail.json' with { type: 'json' };
 import itFamilyTree from './locales/it/familyTree.json' with { type: 'json' };
+import itFork from './locales/it/fork.json' with { type: 'json' };
 import itMeals from './locales/it/meals.json' with { type: 'json' };
 import itNotifications from './locales/it/notifications.json' with { type: 'json' };
 import itProfile from './locales/it/profile.json' with { type: 'json' };
@@ -121,6 +126,7 @@ import nlDashboard from './locales/nl/dashboard.json' with { type: 'json' };
 import nlFamilyLife from './locales/nl/familyLife.json' with { type: 'json' };
 import nlFamilyMail from './locales/nl/familyMail.json' with { type: 'json' };
 import nlFamilyTree from './locales/nl/familyTree.json' with { type: 'json' };
+import nlFork from './locales/nl/fork.json' with { type: 'json' };
 import nlMeals from './locales/nl/meals.json' with { type: 'json' };
 import nlNotifications from './locales/nl/notifications.json' with { type: 'json' };
 import nlProfile from './locales/nl/profile.json' with { type: 'json' };
@@ -142,6 +148,7 @@ import plDashboard from './locales/pl/dashboard.json' with { type: 'json' };
 import plFamilyLife from './locales/pl/familyLife.json' with { type: 'json' };
 import plFamilyMail from './locales/pl/familyMail.json' with { type: 'json' };
 import plFamilyTree from './locales/pl/familyTree.json' with { type: 'json' };
+import plFork from './locales/pl/fork.json' with { type: 'json' };
 import plMeals from './locales/pl/meals.json' with { type: 'json' };
 import plNotifications from './locales/pl/notifications.json' with { type: 'json' };
 import plProfile from './locales/pl/profile.json' with { type: 'json' };
@@ -163,6 +170,7 @@ import zhDashboard from './locales/zh/dashboard.json' with { type: 'json' };
 import zhFamilyLife from './locales/zh/familyLife.json' with { type: 'json' };
 import zhFamilyMail from './locales/zh/familyMail.json' with { type: 'json' };
 import zhFamilyTree from './locales/zh/familyTree.json' with { type: 'json' };
+import zhFork from './locales/zh/fork.json' with { type: 'json' };
 import zhMeals from './locales/zh/meals.json' with { type: 'json' };
 import zhNotifications from './locales/zh/notifications.json' with { type: 'json' };
 import zhProfile from './locales/zh/profile.json' with { type: 'json' };
@@ -185,6 +193,7 @@ const namespaces = {
   familyLife: { de: deFamilyLife, en: enFamilyLife, fr: frFamilyLife, es: esFamilyLife, it: itFamilyLife, nl: nlFamilyLife, pl: plFamilyLife, zh: zhFamilyLife },
   familyMail: { de: deFamilyMail, en: enFamilyMail, fr: frFamilyMail, es: esFamilyMail, it: itFamilyMail, nl: nlFamilyMail, pl: plFamilyMail, zh: zhFamilyMail },
   familyTree: { de: deFamilyTree, en: enFamilyTree, fr: frFamilyTree, es: esFamilyTree, it: itFamilyTree, nl: nlFamilyTree, pl: plFamilyTree, zh: zhFamilyTree },
+  fork: { de: deFork, en: enFork, fr: frFork, es: esFork, it: itFork, nl: nlFork, pl: plFork, zh: zhFork },
   meals: { de: deMeals, en: enMeals, fr: frMeals, es: esMeals, it: itMeals, nl: nlMeals, pl: plMeals, zh: zhMeals },
   notifications: { de: deNotifications, en: enNotifications, fr: frNotifications, es: esNotifications, it: itNotifications, nl: nlNotifications, pl: plNotifications, zh: zhNotifications },
   profile: { de: deProfile, en: enProfile, fr: frProfile, es: esProfile, it: itProfile, nl: nlProfile, pl: plProfile, zh: zhProfile },
