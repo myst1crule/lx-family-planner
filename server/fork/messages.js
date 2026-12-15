@@ -44,7 +44,13 @@ const MESSAGES = {
     grocyRejected: 'Grocy rejected the API key.',
     grocyUnavailable: 'Grocy could not be reached at this address. Check the address and that Grocy is running.',
     grocyAddressBlocked: 'This address is not allowed for Grocy.',
-    grocyListMissing: 'This Grocy shopping list does not exist.'
+    grocyListMissing: 'This Grocy shopping list does not exist.',
+    shiftWork: 'Work',
+    shiftOff: 'Day off',
+    shiftMemberInvalid: 'Shifts cannot be planned for this profile.',
+    shiftDayInvalid: 'Give each day a date, a start and an end (at most 62 days at once).',
+    shiftTypeMissing: 'This shift type no longer exists.',
+    shiftTypeInvalid: 'A shift type needs a name, a start and a different end.'
   },
   de: {
     adultRequired: 'Nur ein Erwachsenenprofil kann diese Einstellung ändern.',
@@ -89,7 +95,13 @@ const MESSAGES = {
     grocyRejected: 'Grocy hat den API-Schlüssel abgelehnt.',
     grocyUnavailable: 'Grocy ist unter dieser Adresse nicht erreichbar. Prüfe die Adresse und ob Grocy läuft.',
     grocyAddressBlocked: 'Diese Adresse ist für Grocy nicht erlaubt.',
-    grocyListMissing: 'Diese Grocy-Einkaufsliste gibt es nicht.'
+    grocyListMissing: 'Diese Grocy-Einkaufsliste gibt es nicht.',
+    shiftWork: 'Arbeit',
+    shiftOff: 'Frei',
+    shiftMemberInvalid: 'Für dieses Profil lassen sich keine Schichten planen.',
+    shiftDayInvalid: 'Gib für jeden Tag ein Datum sowie Beginn und Ende an (höchstens 62 Tage auf einmal).',
+    shiftTypeMissing: 'Diese Schichtart gibt es nicht mehr.',
+    shiftTypeInvalid: 'Eine Schichtart braucht einen Namen, einen Beginn und ein anderes Ende.'
   }
 };
 

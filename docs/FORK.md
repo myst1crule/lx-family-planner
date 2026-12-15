@@ -168,8 +168,8 @@ LX speaks MCP, the protocol behind Claude's custom connectors, at
 
 | Tools | Token |
 | --- | --- |
-| `get_overview`, `list_events`, `list_tasks`, `list_meals` | read or write |
-| `add_event`, `add_task`, `complete_task`, `add_shopping_items`, `plan_meal`, `notify_family` | write |
+| `get_overview`, `list_events`, `list_shifts`, `list_tasks`, `list_meals` | read or write |
+| `add_event`, `plan_shifts`, `add_task`, `complete_task`, `add_shopping_items`, `plan_meal`, `notify_family` | write |
 
 Each tool uses LX's normal routes as the token's profile. A child's chore that
 Claude checks off still waits for a parent. Nothing can be deleted. LX cannot
@@ -484,6 +484,32 @@ Good for a shared family calendar that should not depend on one person's account
 
 ---
 
+## Work shifts
+
+For schedules without a pattern. **Family Life → Routines**, with an adult or
+teen selected, has **Work shifts**:
+
+- Save the shifts that come back (name, start, end), pick one and tap the days.
+  **Other times** enters a one-off shift. Tapping a day again removes it.
+- Shifts are ordinary appointments of that person, so they show in the calendar,
+  on the tablet, in Home Assistant and in Google's two-way calendar. Editing or
+  deleting them there works too. Planning shifts sends no notifications.
+- An end before the start means the next morning. Empty days count as *not
+  planned*, not as free.
+- Changing a shift type also changes its planned days from today on, except days
+  adjusted by hand. Deleting a type leaves planned days alone.
+
+A routine can **follow work shifts instead of weekdays**: on any work day, on
+chosen types, on days off, or only when the shift starts between two times. It
+can remind a set time before the shift starts (at midnight at the earliest).
+Single dates can still be switched on or off by hand, and that choice wins.
+
+API: `GET /api/fork/v1/shifts?memberId=…`, `POST /api/fork/v1/shifts` with
+`{"memberId":"…","days":[{"date":"2026-12-18","start":"06:00","end":"14:00"}]}`
+(or `"type"`, `"off": true`, `"clear": true`). Needs an adult's token.
+
+---
+
 ## Tablet mode
 
 Start it with the **Tablet Mode** button in the top bar. From then on the
@@ -551,6 +577,7 @@ files contain only small hooks, so merge conflicts, if any, are in these spots:
 | `src/App.jsx` | `<ForkTabletShell />`, `<TabletPeopleNote />` and the tablet class on the app container |
 | `src/components/Header.jsx` | the tablet button uses `useForkTabletHeader()` |
 | `src/components/Dashboard/KitchenTabletView.jsx` | quick actions and task ticking follow the tablet's options |
+| `src/components/FamilyLife/FamilyLifeHub.jsx`, routines in `server/app.js` | `<ShiftPlanner />`, `<RoutineSchedule />`; `routineShiftFields()` and `routineReminderTime()` |
 | Meal planner, dashboards, `NotificationCenter.jsx` | breakfast, planned meals only, this week only (`shared/mealPlan.js`) |
 | `src/context/FamilyContext.jsx` | `useForkTabletGuards(value)` around the context value |
 | Task and shopping views | category labels in the device's language (`src/fork/categoryLabels.js`) |

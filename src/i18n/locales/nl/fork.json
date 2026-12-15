@@ -402,5 +402,33 @@
     "stepToken": "Maak hierboven een API-token, alleen lezen of lezen en schrijven.",
     "stepConnector": "Voeg in Claude een eigen connector toe met het openbare adres.",
     "stepHeader": "Vul bij de aanvraagheaders in: Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "Werkdiensten",
+    "hint": "Kies een dienst en tik op de dagen waarop je die hebt. Tik nogmaals om hem weg te halen. Lege dagen blijven ongepland.",
+    "pick": "In te vullen dienst",
+    "otherTimes": "Andere tijden",
+    "off": "Vrij",
+    "clear": "Wissen",
+    "newType": "Nieuw soort dienst",
+    "editType": "{{name}} bewerken",
+    "name": "Naam",
+    "namePlaceholder": "bijv. Vroeg",
+    "start": "Begin",
+    "end": "Einde",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "removeType": "Soort verwijderen",
+    "earlier": "Eerdere weken",
+    "later": "Latere weken",
+    "follow": "Diensten volgen in plaats van weekdagen",
+    "followOn": "Geldt op",
+    "anyWork": "Elke werkdag",
+    "startsBetween": "Alleen als de dienst begint tussen",
+    "startsFrom": "Vroegste begin",
+    "startsUntil": "Laatste begin",
+    "lead": "Herinnering voor de dienst",
+    "leadNone": "Geen",
+    "leadMinutes": "{{minutes}} minuten ervoor"
   }
 }

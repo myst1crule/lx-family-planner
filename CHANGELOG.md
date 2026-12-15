@@ -12,6 +12,7 @@ German version: [CHANGELOG.de.md](CHANGELOG.de.md)
 - Tablet mode: choose whose events, tasks and routines each tablet shows.
 - Claude and Claude Duet: LX can be added as a custom connector (MCP).
 - Server and container logs are in English.
+- Work shifts: plan irregular shifts by tapping days; routines and their reminders can follow them.
 - Meal plan: breakfast, and only planned meals are shown. A meal no longer reappears on the same weekday of later weeks on the dashboard, tablet and daily digest.
 - Grocy: a "Use soon" tile shows expiring food with matching recipes.
 - Home Assistant: `sensor.lx_family_open_routines` and `routine.*` events.

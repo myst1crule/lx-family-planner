@@ -140,6 +140,62 @@ const TOOLS = {
       return { added: eventView(record, members) };
     }
   },
+  list_shifts: {
+    title: 'List work shifts',
+    description: 'One person\'s planned work shifts and days off, and the names of their saved shift types. Days without an entry are not planned yet, not free. Adults only.',
+    inputSchema: object({ person: text('Whose shifts', 100), from: date('First day, default today'), to: date('Last day') }, ['person']),
+    run: async (args, { call, load, today }) => {
+      const { members } = await load();
+      const person = findMember(members, args.person);
+      const { types, shifts } = await call('GET', `/api/fork/v1/shifts?memberId=${encodeURIComponent(person.id)}`);
+      return {
+        types: types.map(({ name, start, end }) => ({ name, start, end })),
+        shifts: shifts
+          .filter(shift => shift.date >= (args.from || today) && (!args.to || shift.date <= args.to))
+          .map(({ date: day, off, title, start, end }) => (off ? { date: day, off } : { date: day, title, start, end }))
+      };
+    }
+  },
+  plan_shifts: {
+    title: 'Plan work shifts',
+    description: 'Enters one person\'s work schedule, replacing what is planned on those days. Give each day either "shift" (the name of a saved type from list_shifts), or "start" and "end", or "off": true. An end before the start means the next morning. Enter only days you were told; ask when a schedule is hard to read. Adults only.',
+    write: true,
+    inputSchema: object({
+      person: text('Whose shifts', 100),
+      days: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 62,
+        items: object({
+          date: date('Day the shift starts'),
+          shift: text('Name of a saved shift type', 40),
+          start: time('Start'),
+          end: time('End'),
+          off: { type: 'boolean', description: 'Day off' }
+        }, ['date'])
+      }
+    }, ['person', 'days']),
+    run: async (args, { call, load }) => {
+      const { members } = await load();
+      const person = findMember(members, args.person);
+      const { types } = await call('GET', `/api/fork/v1/shifts?memberId=${encodeURIComponent(person.id)}`);
+      const days = args.days.map(({ date: day, shift, start, end, off }) => {
+        if (off) return { date: day, off: true };
+        const type = shift && types.find(entry => same(entry.name, shift));
+        if (shift && !type) {
+          throw new ToolError(`There is no shift type "${shift}". Saved: ${types.map(entry => entry.name).join(', ') || 'none'}. Use start and end instead.`);
+        }
+        return { date: day, type: type?.id, start, end };
+      });
+      const { shifts } = await call('POST', '/api/fork/v1/shifts', { memberId: person.id, days });
+      const dates = new Set(days.map(day => day.date));
+      return {
+        planned: shifts
+          .filter(shift => dates.has(shift.date))
+          .map(({ date: day, off, title, start, end }) => (off ? { date: day, off } : { date: day, title, start, end }))
+      };
+    }
+  },
   list_tasks: {
     title: 'List chores',
     description: 'Open chores and those waiting for a parent\'s approval, with their ids.',
@@ -361,7 +417,7 @@ function listTools(scope) {
       annotations: {
         title,
         readOnlyHint: !write,
-        destructiveHint: name === 'plan_meal', // may replace a planned dish
+        destructiveHint: ['plan_meal', 'plan_shifts'].includes(name), // may replace what is planned
         openWorldHint: false
       }
     }));

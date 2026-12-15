@@ -402,5 +402,33 @@
     "stepToken": "Crea arriba un token de API, de solo lectura o de lectura y escritura.",
     "stepConnector": "En Claude, añade un conector personalizado con la dirección pública.",
     "stepHeader": "En los encabezados de solicitud, escribe: Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "Turnos de trabajo",
+    "hint": "Elige un turno y toca los días en que lo haces. Toca otra vez para quitarlo. Los días vacíos quedan sin planificar.",
+    "pick": "Turno que se anota",
+    "otherTimes": "Otro horario",
+    "off": "Día libre",
+    "clear": "Borrar",
+    "newType": "Nuevo tipo de turno",
+    "editType": "Editar {{name}}",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. Mañana",
+    "start": "Inicio",
+    "end": "Fin",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "removeType": "Eliminar tipo",
+    "earlier": "Semanas anteriores",
+    "later": "Semanas siguientes",
+    "follow": "Seguir los turnos en lugar de los días de la semana",
+    "followOn": "Se aplica en",
+    "anyWork": "Cualquier día de trabajo",
+    "startsBetween": "Solo si el turno empieza entre",
+    "startsFrom": "Inicio más temprano",
+    "startsUntil": "Inicio más tarde",
+    "lead": "Aviso antes del turno",
+    "leadNone": "Ninguno",
+    "leadMinutes": "{{minutes}} minutos antes"
   }
 }

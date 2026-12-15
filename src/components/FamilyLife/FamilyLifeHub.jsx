@@ -58,6 +58,7 @@ import {
   routineStreak
 } from '../../../shared/routineSchedule.js';
 import RoutineSchedule from '../../fork/daily/RoutineSchedule'; // fork
+import ShiftPlanner from '../../fork/shifts/ShiftPlanner'; // fork
 import { resolveSchoolLesson } from '../../../shared/schoolTimetable.js';
 import SchoolTimetableTemplate from './SchoolTimetableTemplate';
 
@@ -224,6 +225,7 @@ export default function FamilyLifeHub() {
     icon: '☀️',
     weekdays: normalizeRoutineWeekdays(),
     dateOverrides: {},
+    shiftRule: null,
     reminderTime: '',
     steps: t('routines.defaults.steps')
   });
@@ -481,11 +483,12 @@ export default function FamilyLifeHub() {
       timeOfDay: routineForm.timeOfDay,
       weekdays: routineForm.weekdays,
       dateOverrides: routineForm.dateOverrides,
+      shiftRule: routineForm.shiftRule,
       reminderTime: routineForm.reminderTime,
       steps
     });
     if (created) {
-      setRoutineForm(previous => ({ ...previous, title: '', dateOverrides: {}, reminderTime: '' }));
+      setRoutineForm(previous => ({ ...previous, title: '', dateOverrides: {}, shiftRule: null, reminderTime: '' }));
     }
   };
 
@@ -953,6 +956,9 @@ export default function FamilyLifeHub() {
         <div className="family-life-section routines-workshop">
           <section className="family-life-panel">
             <PanelHeader kicker={t('routines.kicker')} title={t('routines.title', { name: selectedMember?.name })} icon={AlarmClock} />
+            {isAdult && selectedMember && selectedMember.role !== 'child' && (
+              <ShiftPlanner key={selectedId} member={selectedMember} /> // fork
+            )}
             <div className="routine-grid">
               {myRoutines.map(routine => {
                 const completed = new Set(routine.completions?.[today] || []);
@@ -1049,6 +1055,7 @@ export default function FamilyLifeHub() {
                 </div>
                 <RoutineSchedule
                   routine={routineForm}
+                  memberId={selectedId}
                   onChange={changes => setRoutineForm(previous => ({ ...previous, ...changes }))}
                 />
                 <label>

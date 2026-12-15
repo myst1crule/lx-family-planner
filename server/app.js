@@ -27,6 +27,8 @@ import {
   routineProgress
 } from '../shared/routineSchedule.js';
 import { wallPermissions } from './fork/tablet.js'; // fork
+import { routineShiftFields } from './fork/shifts.js'; // fork
+import { routineReminderTime } from '../shared/shifts.js'; // fork
 import {
   nextBirthdayEvent,
   normalizeBirthDate
@@ -1944,7 +1946,7 @@ function routineReminderCandidates(familyId, routines, today) {
   return (routines || [])
     .filter(routine =>
       routine.active !== false &&
-      routine.reminderTime &&
+      routineReminderTime(routine, today) &&
       routineAppliesOn(routine, today) &&
       !routineProgress(routine, today).complete
     )
@@ -1952,7 +1954,7 @@ function routineReminderCandidates(familyId, routines, today) {
       const owner = getMember(familyId, routine.memberId);
       const { done, total } = routineProgress(routine, today);
       return owner && {
-        event: { date: today, time: routine.reminderTime, reminders: [0] },
+        event: { date: today, time: routineReminderTime(routine, today), reminders: [0] },
         eventId: `routine-${routine.id}`,
         recipientMemberIds: [owner.id],
         notificationCopy: () => ({
@@ -4749,6 +4751,7 @@ function sanitizeFamilyLifeRecord(req, type, value, existing = null) {
       weekdays: normalizeRoutineWeekdays(input.weekdays),
       dateOverrides: normalizeRoutineDates(input.dateOverrides),
       reminderTime: cleanTime(input.reminderTime),
+      ...routineShiftFields(req.session.familyId, member.id, input.shiftRule), // fork
       steps,
       completions:
         existing?.completions &&
@@ -5170,7 +5173,8 @@ export function createApp() {
     publishFamilyChange,
     queueNotificationChannels,
     appVersion: APP_VERSION,
-    publicAppUrl: PUBLIC_APP_URL
+    publicAppUrl: PUBLIC_APP_URL,
+    queueCalendarSync: familyId => queueNextcloudEventSync(familyId)
   });
   app.locals.fork = fork;
   let dashboardCoverRefreshRunning = false;

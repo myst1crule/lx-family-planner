@@ -402,5 +402,33 @@
     "stepToken": "Créez ci-dessus un jeton d’API, en lecture seule ou en lecture et écriture.",
     "stepConnector": "Dans Claude, ajoutez un connecteur personnalisé avec l’adresse publique.",
     "stepHeader": "Dans les en-têtes de requête, saisissez : Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "Horaires de travail",
+    "hint": "Choisissez un horaire, puis touchez les jours concernés. Touchez à nouveau pour le retirer. Les jours vides restent non planifiés.",
+    "pick": "Horaire à saisir",
+    "otherTimes": "Autres heures",
+    "off": "Jour de repos",
+    "clear": "Effacer",
+    "newType": "Nouveau type d’horaire",
+    "editType": "Modifier {{name}}",
+    "name": "Nom",
+    "namePlaceholder": "ex. Matin",
+    "start": "Début",
+    "end": "Fin",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "removeType": "Supprimer le type",
+    "earlier": "Semaines précédentes",
+    "later": "Semaines suivantes",
+    "follow": "Suivre les horaires de travail plutôt que les jours de la semaine",
+    "followOn": "S’applique",
+    "anyWork": "Tout jour travaillé",
+    "startsBetween": "Seulement si le travail commence entre",
+    "startsFrom": "Début au plus tôt",
+    "startsUntil": "Début au plus tard",
+    "lead": "Rappel avant le travail",
+    "leadNone": "Aucun",
+    "leadMinutes": "{{minutes}} minutes avant"
   }
 }

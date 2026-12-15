@@ -402,5 +402,33 @@
     "stepToken": "Utwórz powyżej token API: tylko do odczytu albo do odczytu i zapisu.",
     "stepConnector": "W Claude dodaj własny konektor z publicznym adresem.",
     "stepHeader": "W nagłówkach żądania wpisz: Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "Zmiany w pracy",
+    "hint": "Wybierz zmianę, a potem dotknij dni, w które ją masz. Dotknij ponownie, aby ją usunąć. Puste dni pozostają niezaplanowane.",
+    "pick": "Wpisywana zmiana",
+    "otherTimes": "Inne godziny",
+    "off": "Dzień wolny",
+    "clear": "Wymaż",
+    "newType": "Nowy rodzaj zmiany",
+    "editType": "Edytuj: {{name}}",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Ranna",
+    "start": "Początek",
+    "end": "Koniec",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "removeType": "Usuń rodzaj",
+    "earlier": "Wcześniejsze tygodnie",
+    "later": "Późniejsze tygodnie",
+    "follow": "Według zmian zamiast dni tygodnia",
+    "followOn": "Obowiązuje w",
+    "anyWork": "Każdy dzień pracy",
+    "startsBetween": "Tylko gdy zmiana zaczyna się między",
+    "startsFrom": "Najwcześniejszy początek",
+    "startsUntil": "Najpóźniejszy początek",
+    "lead": "Przypomnienie przed zmianą",
+    "leadNone": "Brak",
+    "leadMinutes": "{{minutes}} min wcześniej"
   }
 }

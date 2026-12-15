@@ -402,5 +402,33 @@
     "stepToken": "Erstelle oben einen API-Token, nur lesend oder mit Schreibzugriff.",
     "stepConnector": "Füge in Claude einen eigenen Connector mit der öffentlichen Adresse hinzu.",
     "stepHeader": "Trage bei den Anfrage-Headern ein: Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "Arbeitsschichten",
+    "hint": "Wähle eine Schicht und tippe dann auf die Tage. Nochmal tippen entfernt sie. Leere Tage bleiben ungeplant.",
+    "pick": "Schicht zum Eintragen",
+    "otherTimes": "Andere Zeiten",
+    "off": "Frei",
+    "clear": "Löschen",
+    "newType": "Neue Schichtart",
+    "editType": "{{name}} bearbeiten",
+    "name": "Name",
+    "namePlaceholder": "z. B. Früh",
+    "start": "Beginn",
+    "end": "Ende",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "removeType": "Art löschen",
+    "earlier": "Frühere Wochen",
+    "later": "Spätere Wochen",
+    "follow": "Nach Schichten statt nach Wochentagen",
+    "followOn": "Gilt bei",
+    "anyWork": "Jeder Arbeitstag",
+    "startsBetween": "Nur bei Schichtbeginn zwischen",
+    "startsFrom": "Frühester Beginn",
+    "startsUntil": "Spätester Beginn",
+    "lead": "Erinnerung vor der Schicht",
+    "leadNone": "Keine",
+    "leadMinutes": "{{minutes}} Minuten vorher"
   }
 }

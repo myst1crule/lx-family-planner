@@ -402,5 +402,33 @@
     "stepToken": "Create an API token above, with “read only” or “read & write” access.",
     "stepConnector": "In Claude, add a custom connector with the public address.",
     "stepHeader": "Under request headers, enter: Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "Work shifts",
+    "hint": "Pick a shift, then tap the days you work it. Tap again to remove it. Days you leave empty stay unplanned.",
+    "pick": "Shift to enter",
+    "otherTimes": "Other times",
+    "off": "Day off",
+    "clear": "Erase",
+    "newType": "New shift type",
+    "editType": "Edit {{name}}",
+    "name": "Name",
+    "namePlaceholder": "e.g. Early",
+    "start": "Start",
+    "end": "End",
+    "save": "Save",
+    "cancel": "Cancel",
+    "removeType": "Delete type",
+    "earlier": "Earlier weeks",
+    "later": "Later weeks",
+    "follow": "Follow work shifts instead of weekdays",
+    "followOn": "Applies on",
+    "anyWork": "Any work day",
+    "startsBetween": "Only if the shift starts between",
+    "startsFrom": "Earliest start",
+    "startsUntil": "Latest start",
+    "lead": "Reminder before the shift",
+    "leadNone": "None",
+    "leadMinutes": "{{minutes}} minutes before"
   }
 }

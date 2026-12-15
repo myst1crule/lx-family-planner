@@ -402,5 +402,33 @@
     "stepToken": "在上方创建 API 令牌（只读或读写）。",
     "stepConnector": "在 Claude 中用公开地址添加自定义连接器。",
     "stepHeader": "在请求标头中填写：Authorization: Bearer lxf_…"
+  },
+  "shifts": {
+    "title": "工作班次",
+    "hint": "先选择班次，再点按对应的日期。再次点按可移除。留空的日期表示尚未安排。",
+    "pick": "要填写的班次",
+    "otherTimes": "其他时间",
+    "off": "休息",
+    "clear": "清除",
+    "newType": "新建班次类型",
+    "editType": "编辑{{name}}",
+    "name": "名称",
+    "namePlaceholder": "例如：早班",
+    "start": "开始",
+    "end": "结束",
+    "save": "保存",
+    "cancel": "取消",
+    "removeType": "删除类型",
+    "earlier": "更早的几周",
+    "later": "更晚的几周",
+    "follow": "按班次而不是按星期",
+    "followOn": "适用于",
+    "anyWork": "任何工作日",
+    "startsBetween": "仅当班次开始时间介于",
+    "startsFrom": "最早开始",
+    "startsUntil": "最晚开始",
+    "lead": "班次前提醒",
+    "leadNone": "无",
+    "leadMinutes": "提前{{minutes}}分钟"
   }
 }

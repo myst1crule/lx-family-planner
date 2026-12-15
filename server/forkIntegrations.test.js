@@ -1433,3 +1433,94 @@ test('a meal saved without a week stays in the week it was saved in', async () =
   const { resources } = await api('/api/bootstrap', { headers: session });
   assert.equal(resources.meals.find(meal => meal.id === record.id).weekStart, '2026-03-02');
 });
+
+test('work shifts: plan days, follow calendar edits, drive routines and reminders', async () => {
+  const shiftsModule = await import('../shared/shifts.js');
+  const today = summaryModule.dateKeyInZone();
+  const day = offset => summaryModule.addDays(today, offset);
+  const plan = (days, expect = 200, headers = session) => api('/api/fork/v1/shifts', {
+    method: 'POST', headers, body: { memberId: parent.id, days }, expect
+  });
+  const saveTypes = types => api('/api/fork/v1/shifts/types', {
+    method: 'PUT', headers: session, body: { memberId: parent.id, types }
+  });
+  const [early, night] = (await saveTypes([
+    { name: 'Frueh', start: '06:00', end: '14:00' },
+    { name: 'Nacht', start: '22:00', end: '06:00' }
+  ])).types;
+
+  // Wrong input changes nothing, also not the valid days before it.
+  await plan([{ date: day(1), type: early.id }, { date: '2026-02-31', off: true }], 400);
+  await plan([{ date: day(1), type: 'gone' }], 400);
+  await plan([{ date: day(1), start: '08:00' }], 400);
+  assert.equal((await api(`/api/fork/v1/shifts?memberId=${parent.id}`, { headers: session })).shifts.length, 0);
+
+  const planned = (await plan([
+    { date: today, type: early.id },
+    { date: day(1), type: night.id },
+    { date: day(2), off: true },
+    { date: day(3), start: '11:15', end: '19:00' }
+  ])).shifts;
+  assert.deepEqual(planned.map(shift => [shift.title, shift.start]), [
+    ['Frueh', '06:00'], ['Nacht', '22:00'], ['Day off', ''], ['Work', '11:15']
+  ]);
+  const event = async id => (await api('/api/resources/events', { headers: session })).records.find(entry => entry.id === id);
+  assert.equal((await event(planned[1].id)).endDate, day(2));
+  assert.deepEqual((await event(planned[0].id)).memberIds, [parent.id]);
+
+  // A routine for early shifts, and one for every start from 10:00 on.
+  const routine = async (title, shiftRule) => (await api('/api/resources/dailyRoutines', {
+    method: 'POST', headers: session, expect: 201,
+    body: { memberId: parent.id, title, shiftRule, steps: [{ id: 'a', title: 'A' }] }
+  })).record;
+  const forEarly = await routine('Schicht frueh', { on: [early.id], lead: 90 });
+  const forLate = await routine('Schicht spaet', { on: ['work'], from: '10:00' });
+  assert.deepEqual(forEarly.shiftDays, { [today]: '06:00' });
+  assert.deepEqual(Object.keys(forLate.shiftDays), [day(1), day(3)]);
+
+  // Reminder 90 minutes before the start.
+  const at = time => new Date(`${today}T${time}:00`).getTime();
+  const reminded = async () => (await api('/api/notifications', { headers: session }))
+    .notifications.filter(entry => /Schicht frueh/.test(entry.title)).length;
+  await app.locals.runEventReminderSweep(at('04:29'));
+  assert.equal(await reminded(), 0);
+  await app.locals.runEventReminderSweep(at('04:30'));
+  assert.equal(await reminded(), 1);
+  assert.equal(shiftsModule.routineReminderTime({ shiftRule: { lead: 90 }, shiftDays: { x: '00:30' } }, 'x'), '00:00');
+
+  // Planning a day again replaces it; a calendar edit or deletion counts too.
+  const daysOf = async id => (await api('/api/bootstrap', { headers: session }))
+    .resources.dailyRoutines.find(entry => entry.id === id).shiftDays;
+  const replaced = (await plan([{ date: day(2), type: early.id }])).shifts;
+  assert.equal(replaced.length, 4);
+  assert.deepEqual(Object.keys(await daysOf(forEarly.id)), [today, day(2)]);
+  await api(`/api/resources/events/${planned[3].id}`, { method: 'PATCH', headers: session, body: { time: '09:00' } });
+  await waitFor(async () => Object.keys(await daysOf(forLate.id)).length === 1, { label: 'edited shift' });
+  await api(`/api/resources/events/${planned[1].id}`, { method: 'DELETE', headers: session });
+  await waitFor(async () => Object.keys(await daysOf(forLate.id)).length === 0, { label: 'deleted shift' });
+
+  // A changed type moves its days, and keeps its id.
+  const changed = await saveTypes([{ ...early, start: '05:30' }]);
+  assert.equal(changed.types[0].id, early.id);
+  assert.deepEqual(await daysOf(forEarly.id), { [today]: '05:30', [day(2)]: '05:30' });
+
+  // Claude enters a schedule; children cannot.
+  const token = async memberId => (await api('/api/fork/tokens', {
+    method: 'POST', headers: session, body: { name: 'Shifts', scope: 'write', memberId }, expect: 201
+  })).secret;
+  const tool = async (secret, name, args) => (await api('/api/fork/mcp', {
+    method: 'POST', headers: { authorization: `Bearer ${secret}` },
+    body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }
+  })).result;
+  const entered = await tool(await token(parent.id), 'plan_shifts', {
+    person: 'Alex', days: [{ date: day(5), shift: 'frueh' }, { date: day(6), off: true }]
+  });
+  assert.deepEqual(JSON.parse(entered.content[0].text).planned, [
+    { date: day(5), title: 'Frueh', start: '05:30', end: '14:00' }, { date: day(6), off: true }
+  ]);
+  assert.ok((await tool(await token(child.id), 'list_shifts', { person: 'Alex' })).isError);
+
+  const left = await plan([0, 2, 3, 5, 6].map(offset => ({ date: day(offset), clear: true })));
+  assert.deepEqual(left.shifts, []);
+  assert.deepEqual(await daysOf(forEarly.id), {});
+});

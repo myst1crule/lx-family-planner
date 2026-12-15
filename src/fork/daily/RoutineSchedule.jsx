@@ -10,6 +10,9 @@ import {
   routineDateKeys,
   toggleRoutineDate
 } from '../../../shared/routineSchedule.js';
+import { shiftDaysFor } from '../../../shared/shifts.js';
+import RoutineShiftRule from '../shifts/RoutineShiftRule';
+import { useShifts } from '../shifts/shiftStore';
 import './daily.css';
 
 const PLAN_DAYS = 14;
@@ -18,15 +21,18 @@ const PLAN_DAYS = 14;
  * `onChange(changes)` may return a promise; null means "not saved". A local
  * draft keeps quick taps in a row from overwriting each other.
  */
-export default function RoutineSchedule({ routine, onChange }) {
+export default function RoutineSchedule({ routine, memberId = routine.memberId, onChange }) {
   const { t } = useTranslation('fork');
   const saved = {
     weekdays: normalizeRoutineWeekdays(routine.weekdays),
-    dateOverrides: routine.dateOverrides || {}
+    dateOverrides: routine.dateOverrides || {},
+    shiftRule: routine.shiftRule || null
   };
   const savedKey = JSON.stringify(saved);
   const savedTime = routine.reminderTime || '';
-  const [draft, setDraft] = useState(saved);
+  const [savedDraft, setDraft] = useState(saved);
+  const { types, shifts } = useShifts(memberId);
+  const draft = { ...savedDraft, shiftDays: shiftDaysFor(savedDraft.shiftRule, shifts) };
   const [time, setTime] = useState(savedTime);
   useEffect(() => setDraft(saved), [savedKey]);
   useEffect(() => setTime(savedTime), [savedTime]);
@@ -34,7 +40,7 @@ export default function RoutineSchedule({ routine, onChange }) {
   const longNames = getWeekdayNames('long', false);
 
   const apply = async changes => {
-    setDraft({ ...draft, ...changes });
+    setDraft({ ...savedDraft, ...changes });
     if ((await onChange(changes)) === null) setDraft(saved);
   };
   const toggleWeekday = day => apply({
@@ -51,7 +57,10 @@ export default function RoutineSchedule({ routine, onChange }) {
 
   return (
     <div className="routine-schedule">
-      <div className="routine-weekdays" role="group" aria-label={t('routines.weekdays')}>
+      {(draft.shiftRule || types.length > 0 || shifts.length > 0) && (
+        <RoutineShiftRule rule={draft.shiftRule} types={types} onChange={shiftRule => apply({ shiftRule })} />
+      )}
+      {!draft.shiftRule && <div className="routine-weekdays" role="group" aria-label={t('routines.weekdays')}>
         {[1, 2, 3, 4, 5, 6, 0].map(day => {
           const active = draft.weekdays.includes(day);
           return (
@@ -65,10 +74,10 @@ export default function RoutineSchedule({ routine, onChange }) {
             >{shortNames[day]}</button>
           );
         })}
-      </div>
-      <details className="routine-plan" open={draft.weekdays.length === 0}>
+      </div>}
+      <details className="routine-plan" open={!draft.shiftRule && draft.weekdays.length === 0}>
         <summary><CalendarRange size={15} /> {t('routines.plan')}</summary>
-        <p>{t(draft.weekdays.length ? 'routines.planHint' : 'routines.planOnlyHint')}</p>
+        <p>{t(draft.shiftRule || draft.weekdays.length ? 'routines.planHint' : 'routines.planOnlyHint')}</p>
         <div className="routine-dates" role="group" aria-label={t('routines.plan')}>
           {routineDateKeys(PLAN_DAYS).map(key => {
             const active = routineAppliesOn(draft, key);

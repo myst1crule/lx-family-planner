@@ -13,6 +13,7 @@ import {
 } from './homeAssistantBridge.js';
 import { registerMcpRoutes } from './mcp.js';
 import { forkMessage } from './messages.js';
+import { createShiftService } from './shifts.js';
 import { createTabletService } from './tablet.js';
 import { createGrocySync, registerGrocyRoutes } from './grocy.js';
 import { createHomeAssistantTodoSync, registerHomeAssistantTodoRoutes } from './haTodo.js';
@@ -52,6 +53,7 @@ export function createForkIntegrations({
   queueNotificationChannels,
   appVersion = '1',
   publicAppUrl = '',
+  queueCalendarSync = () => {},
   fetchImpl
 }) {
   const webhooks = createWebhookService({ encryptJson, decryptJson, appVersion });
@@ -68,6 +70,7 @@ export function createForkIntegrations({
   const grocy = createGrocySync({ encryptJson, decryptJson, publishFamilyChange, fetchImpl });
   const apiTokenMiddleware = createApiTokenMiddleware();
   const tablet = createTabletService();
+  const shifts = createShiftService({ publishFamilyChange, queueCalendarSync });
   const unsubscribers = [];
   const timers = [];
 
@@ -75,6 +78,7 @@ export function createForkIntegrations({
     if (unsubscribers.length) return;
     unsubscribers.push(
       onRecordChange(change => {
+        shifts.handleRecordChange(change);
         webhooks.handleRecordChange(change);
         homeAssistant.handleRecordChange(change);
         todoist.handleRecordChange(change);
@@ -99,6 +103,7 @@ export function createForkIntegrations({
     tablet.registerRoutes(app, deps);
     registerHomeAssistantTodoRoutes(app, { ...deps, haTodo });
     registerGrocyRoutes(app, { ...deps, grocy });
+    shifts.registerRoutes(app, deps);
     registerMcpRoutes(app, { appVersion });
 
     app.get('/api/fork/v1/summary', requireAuth, (req, res) => {

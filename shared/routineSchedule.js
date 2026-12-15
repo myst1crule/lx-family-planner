@@ -53,6 +53,8 @@ export function normalizeRoutineDates(value, now = new Date()) {
 export function routineAppliesOn(routine, dateKey) {
   const override = routine?.dateOverrides?.[dateKey];
   if (typeof override === 'boolean') return override;
+  // Follows work shifts instead of weekdays (shared/shifts.js).
+  if (routine?.shiftRule) return Object.hasOwn(routine.shiftDays || {}, dateKey);
   return normalizeRoutineWeekdays(routine?.weekdays).includes(weekdayOf(dateKey));
 }
 
@@ -60,9 +62,9 @@ export function routineAppliesOn(routine, dateKey) {
 export function toggleRoutineDate(routine, dateKey) {
   const { [dateKey]: _previous, ...rest } = routine?.dateOverrides || {};
   const applies = !routineAppliesOn(routine, dateKey);
-  const followsWeekdays =
-    routineAppliesOn({ weekdays: routine?.weekdays }, dateKey) === applies;
-  return followsWeekdays ? rest : { ...rest, [dateKey]: applies };
+  const followsPattern =
+    routineAppliesOn({ ...routine, dateOverrides: {} }, dateKey) === applies;
+  return followsPattern ? rest : { ...rest, [dateKey]: applies };
 }
 
 export function routineProgress(routine, dateKey) {

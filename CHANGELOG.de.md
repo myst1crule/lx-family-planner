@@ -10,6 +10,7 @@ Alle wichtigen Änderungen am LX Family Planner werden hier festgehalten.
 - Tablet-Modus: je Tablet wählen, wessen Termine, Aufgaben und Routinen angezeigt werden.
 - Claude und Claude Duet: LX lässt sich als eigener Connector (MCP) hinzufügen.
 - Server- und Container-Protokolle sind auf Englisch.
+- Arbeitsschichten: unregelmäßige Schichten per Tippen planen; Routinen und ihre Erinnerungen können ihnen folgen.
 - Speiseplan: Frühstück, und nur geplante Gerichte werden angezeigt. Ein Gericht taucht auf Dashboard, Tablet und in der Tagesübersicht nicht mehr am selben Wochentag späterer Wochen auf.
 - Grocy: Die Kachel „Bald aufbrauchen“ zeigt ablaufende Lebensmittel mit passenden Rezepten.
 - Home Assistant: `sensor.lx_family_open_routines` und `routine.*`-Ereignisse.

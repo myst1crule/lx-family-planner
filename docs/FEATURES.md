@@ -83,6 +83,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 - Home Assistant tiles with live state and controls, shared per profile
 - LX data as `sensor.lx_family_*` entities, plus `lx_family_event` (**fork**)
 - API tokens, signed webhooks and a notify endpoint (**fork**)
+- Work shifts without a pattern: tap days, and let routines and reminders follow them (**fork**)
 - Custom connector for Claude and Claude Duet: look up and add appointments, chores, shopping and meals (**fork**)
 
 ## Files
