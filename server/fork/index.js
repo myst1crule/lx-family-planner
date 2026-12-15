@@ -13,6 +13,8 @@ import {
 } from './homeAssistantBridge.js';
 import { forkMessage } from './messages.js';
 import { createTabletService } from './tablet.js';
+import { createGrocySync, registerGrocyRoutes } from './grocy.js';
+import { createHomeAssistantTodoSync, registerHomeAssistantTodoRoutes } from './haTodo.js';
 import { createTodoistSync, registerTodoistRoutes } from './todoist.js';
 import { createWebhookService, registerWebhookRoutes } from './webhooks.js';
 
@@ -31,6 +33,12 @@ function intervalFromEnv(name, fallbackMinutes, minimumMinutes = 1) {
   const value = Number(process.env[name]);
   const minutes = Number.isFinite(value) && value > 0 ? value : fallbackMinutes;
   return Math.max(minimumMinutes, minutes) * 60_000;
+}
+
+function secondsFromEnv(name, fallbackSeconds, minimumSeconds = 10) {
+  const value = Number(process.env[name]);
+  const seconds = Number.isFinite(value) && value > 0 ? value : fallbackSeconds;
+  return Math.max(minimumSeconds, seconds) * 1000;
 }
 
 export function createForkIntegrations({
@@ -55,6 +63,8 @@ export function createForkIntegrations({
     publicAppUrl,
     fetchImpl
   });
+  const haTodo = createHomeAssistantTodoSync({ decryptJson, publishFamilyChange, fetchImpl });
+  const grocy = createGrocySync({ encryptJson, decryptJson, publishFamilyChange, fetchImpl });
   const apiTokenMiddleware = createApiTokenMiddleware();
   const tablet = createTabletService();
   const unsubscribers = [];
@@ -68,6 +78,8 @@ export function createForkIntegrations({
         homeAssistant.handleRecordChange(change);
         todoist.handleRecordChange(change);
         google.handleRecordChange(change);
+        haTodo.handleRecordChange(change);
+        grocy.handleRecordChange(change);
       }),
       onNotificationCreated(notification => {
         webhooks.handleNotification(notification);
@@ -84,6 +96,8 @@ export function createForkIntegrations({
     registerTodoistRoutes(app, { ...deps, todoist });
     registerGoogleCalendarRoutes(app, { ...deps, google });
     tablet.registerRoutes(app, deps);
+    registerHomeAssistantTodoRoutes(app, { ...deps, haTodo });
+    registerGrocyRoutes(app, { ...deps, grocy });
 
     app.get('/api/fork/v1/summary', requireAuth, (req, res) => {
       const { resources } = getBootstrap(req.session.familyId);
@@ -136,7 +150,9 @@ export function createForkIntegrations({
         webhooks: webhooks.status(familyId),
         homeAssistant: homeAssistant.status(familyId),
         todoist: todoist.status(familyId),
-        google: google.status(familyId)
+        google: google.status(familyId),
+        haTodo: haTodo.status(familyId),
+        grocy: grocy.status(familyId)
       });
     });
   }
@@ -154,6 +170,8 @@ export function createForkIntegrations({
     every(HA_PERIODIC_PUSH_MS, () => homeAssistant.sweep(), 25_000);
     every(intervalFromEnv('TODOIST_SYNC_INTERVAL_MINUTES', 5), () => todoist.sweep(), 45_000);
     every(intervalFromEnv('GOOGLE_CALENDAR_SYNC_INTERVAL_MINUTES', 10), () => google.sweep(), 50_000);
+    every(secondsFromEnv('HA_TODO_SYNC_INTERVAL_SECONDS', 30), () => haTodo.sweep(), 30_000);
+    every(secondsFromEnv('GROCY_SYNC_INTERVAL_SECONDS', 60), () => grocy.sweep(), 35_000);
   }
 
   function stop() {
@@ -163,6 +181,8 @@ export function createForkIntegrations({
     homeAssistant.stop();
     todoist.stop();
     google.stop();
+    haTodo.stop();
+    grocy.stop();
   }
 
   return {
@@ -175,6 +195,8 @@ export function createForkIntegrations({
     homeAssistant,
     todoist,
     google,
-    tablet
+    tablet,
+    haTodo,
+    grocy
   };
 }

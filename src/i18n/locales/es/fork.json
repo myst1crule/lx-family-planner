@@ -2,10 +2,11 @@
   "panel": {
     "kicker": "Fork extras",
     "title": "Integrations & automation",
-    "intro": "Connect LX Family to the tools you already use: automation via API tokens and webhooks, live sensors in Home Assistant, two-way Todoist sync and two-way Google Calendar sync.",
+    "intro": "Connect LX Family to the tools you already use: automation via API tokens and webhooks, live sensors in Home Assistant, shopping-list sync with Home Assistant (including Google Keep) and Grocy, two-way Todoist and Google Calendar sync, and family tablets.",
     "tabs": {
       "automation": "API & webhooks",
       "homeAssistant": "Home Assistant sensors",
+      "shopping": "Shopping lists",
       "todoist": "Todoist",
       "google": "Google Calendar",
       "tablet": "Tablet"
@@ -318,6 +319,43 @@
       "deviceIntro": "Start tablet mode with the tablet button in the top bar. The lock button at the right end of the bottom bar opens that device's settings: how to leave tablet mode, what may be changed, which sections appear, text size and keeping the screen on.",
       "deviceOn": "Tablet mode is on",
       "deviceStart": "Start tablet mode on this device"
+    }
+  },
+  "shoppingSync": {
+    "intro": "Keep the LX shopping list in step with the lists you use elsewhere. Both can run at the same time: an item added in one place shows up everywhere.",
+    "rules": "How it syncs: items on the LX list are sent over, and open items from the other list come to LX. Ticking off, amounts, renames and removals go both ways. When an item changed in both places, LX's version wins. Items already ticked off over there stay there. Home Assistant is checked every 30 seconds and Grocy every minute; changes made in LX go out within a few seconds. Not available while Bring! is connected.",
+    "removeTicked": "Remove items there when they are ticked off in LX (instead of ticking them off there too)",
+    "saveAndSync": "Save and sync",
+    "start": "Start syncing",
+    "stop": "Stop syncing",
+    "bringConflict": "Bring! manages the shopping list at the moment. Disconnect Bring! to use this sync.",
+    "ha": {
+      "title": "Home Assistant to-do list",
+      "intro": "Any to-do list in Home Assistant: its own Shopping list, Google Keep (with the Google Keep Sync add-on), Mealie, Microsoft To Do and more. Uses the Home Assistant connection from Parent Hub → Home Assistant.",
+      "list": "To-do list",
+      "choose": "Choose a list",
+      "listHint": "These lists come from Home Assistant's to-do integrations.",
+      "noLists": "Home Assistant has no to-do lists yet. Add one, for example the Shopping list integration or Google Keep Sync.",
+      "saved": "Syncing with {{name}}.",
+      "keepTitle": "Google Keep and “Hey Google, add milk to my shopping list”",
+      "keepStep1": "In Home Assistant, install HACS, then “Google Keep Sync” from HACS, and restart Home Assistant.",
+      "keepStep2": "Add the Google Keep Sync integration and choose the Keep list Google adds to by voice, usually “Shopping list”. Say one item to Google first and check which Keep note it lands in.",
+      "keepStep3": "In the integration's options, lower the polling interval from 15 minutes to 1–5 minutes, so voice additions reach LX quickly.",
+      "keepStep4": "Choose that list above. From then on, “Hey Google, add milk to my shopping list” goes Google → Keep → Home Assistant → LX, and what you add or tick off in LX shows up in Keep.",
+      "keepNote": "Google Keep Sync is an unofficial add-on. It signs in with a token that gives access to your whole Google account, and a change at Google can break it until the add-on is updated. LX never sees that token. Changes from LX reach Keep right away; changes made in Keep arrive at the add-on's polling interval."
+    },
+    "grocy": {
+      "title": "Grocy",
+      "intro": "Sync with a shopping list in Grocy. Items whose name matches a Grocy product are added as that product, so Grocy's “purchased → add to stock” keeps working.",
+      "url": "Grocy address",
+      "urlHint": "The address you open Grocy with. For the Grocy add-on in Home Assistant, turn on its network port and use http://<Home Assistant address>:<port>.",
+      "apiKey": "API key",
+      "apiKeyHint": "In Grocy: user menu → Manage API keys → Add.",
+      "connect": "Connect Grocy",
+      "connectedTo": "Connected to {{url}} (Grocy {{version}}).",
+      "list": "Grocy shopping list",
+      "linkProducts": "Add items as Grocy products when the name matches",
+      "saved": "Syncing with “{{name}}”."
     }
   }
 }

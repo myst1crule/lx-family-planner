@@ -2,10 +2,11 @@
   "panel": {
     "kicker": "Fork-Extras",
     "title": "Integrationen & Automationen",
-    "intro": "Verbinde LX Family mit deinen Werkzeugen: Automationen über API-Tokens und Webhooks, Live-Sensoren in Home Assistant, Todoist-Abgleich und Google-Kalender-Abgleich in beide Richtungen.",
+    "intro": "Verbinde LX Family mit deinen Werkzeugen: Automationen über API-Tokens und Webhooks, Live-Sensoren in Home Assistant, Einkaufslisten-Abgleich mit Home Assistant (auch Google Notizen) und Grocy, Todoist- und Google-Kalender-Abgleich in beide Richtungen sowie Familien-Tablets.",
     "tabs": {
       "automation": "API & Webhooks",
       "homeAssistant": "Home-Assistant-Sensoren",
+      "shopping": "Einkaufslisten",
       "todoist": "Todoist",
       "google": "Google Kalender",
       "tablet": "Tablet"
@@ -318,6 +319,43 @@
       "deviceIntro": "Starte den Tablet-Modus mit der Tablet-Taste in der oberen Leiste. Die Schloss-Taste am rechten Ende der unteren Leiste öffnet die Einstellungen des Geräts: wie man den Tablet-Modus verlässt, was geändert werden darf, welche Bereiche erscheinen, Schriftgröße und eingeschalteter Bildschirm.",
       "deviceOn": "Tablet-Modus ist an",
       "deviceStart": "Tablet-Modus auf diesem Gerät starten"
+    }
+  },
+  "shoppingSync": {
+    "intro": "Halte die LX-Einkaufsliste mit den Listen abgeglichen, die du anderswo nutzt. Beides kann gleichzeitig laufen: Was an einer Stelle dazukommt, erscheint überall.",
+    "rules": "So wird abgeglichen: Artikel auf der LX-Liste werden übertragen, offene Artikel der anderen Liste kommen nach LX. Abhaken, Mengen, Umbenennen und Entfernen gehen in beide Richtungen. Wurde ein Artikel an beiden Stellen geändert, gilt die Fassung aus LX. Dort bereits abgehakte Artikel bleiben dort. Home Assistant wird alle 30 Sekunden geprüft, Grocy jede Minute; Änderungen in LX gehen nach wenigen Sekunden raus. Nicht verfügbar, solange Bring! verbunden ist.",
+    "removeTicked": "Artikel dort entfernen, wenn sie in LX abgehakt werden (statt sie dort ebenfalls abzuhaken)",
+    "saveAndSync": "Speichern und abgleichen",
+    "start": "Abgleich starten",
+    "stop": "Abgleich beenden",
+    "bringConflict": "Bring! verwaltet gerade die Einkaufsliste. Trenne Bring!, um diesen Abgleich zu nutzen.",
+    "ha": {
+      "title": "To-do-Liste in Home Assistant",
+      "intro": "Jede To-do-Liste in Home Assistant: die eigene Einkaufsliste, Google Notizen (mit der Erweiterung Google Keep Sync), Mealie, Microsoft To Do und mehr. Nutzt die Home-Assistant-Verbindung aus Elternzentrale → Home Assistant.",
+      "list": "To-do-Liste",
+      "choose": "Liste wählen",
+      "listHint": "Diese Listen stammen aus den To-do-Integrationen von Home Assistant.",
+      "noLists": "Home Assistant hat noch keine To-do-Listen. Füge eine hinzu, zum Beispiel die Einkaufslisten-Integration oder Google Keep Sync.",
+      "saved": "Abgleich mit {{name}} läuft.",
+      "keepTitle": "Google Notizen und „Hey Google, setz Milch auf meine Einkaufsliste“",
+      "keepStep1": "Installiere in Home Assistant HACS, darüber „Google Keep Sync“, und starte Home Assistant neu.",
+      "keepStep2": "Füge die Integration Google Keep Sync hinzu und wähle die Notizen-Liste, in die Google per Sprache schreibt, meist „Einkaufsliste“. Sag Google vorher einen Artikel und sieh nach, in welcher Notiz er landet.",
+      "keepStep3": "Stell in den Optionen der Integration das Abfrageintervall von 15 auf 1–5 Minuten, damit Spracheingaben schnell in LX ankommen.",
+      "keepStep4": "Wähle diese Liste oben aus. Ab dann geht „Hey Google, setz Milch auf meine Einkaufsliste“ den Weg Google → Notizen → Home Assistant → LX, und was du in LX hinzufügst oder abhakst, erscheint in Google Notizen.",
+      "keepNote": "Google Keep Sync ist eine inoffizielle Erweiterung. Sie meldet sich mit einem Token an, das Zugriff auf dein ganzes Google-Konto gibt, und eine Änderung bei Google kann sie bis zu einem Update lahmlegen. LX bekommt dieses Token nie zu sehen. Änderungen aus LX kommen sofort in Google Notizen an, Änderungen dort im Abfrageintervall der Erweiterung."
+    },
+    "grocy": {
+      "title": "Grocy",
+      "intro": "Abgleich mit einer Einkaufsliste in Grocy. Artikel, deren Name zu einem Grocy-Produkt passt, werden als dieses Produkt angelegt, damit „gekauft → in den Bestand“ in Grocy weiter funktioniert.",
+      "url": "Grocy-Adresse",
+      "urlHint": "Die Adresse, unter der du Grocy öffnest. Beim Grocy-Add-on in Home Assistant den Netzwerkport einschalten und http://<Home-Assistant-Adresse>:<Port> verwenden.",
+      "apiKey": "API-Schlüssel",
+      "apiKeyHint": "In Grocy: Benutzermenü → API-Schlüssel verwalten → Hinzufügen.",
+      "connect": "Grocy verbinden",
+      "connectedTo": "Verbunden mit {{url}} (Grocy {{version}}).",
+      "list": "Grocy-Einkaufsliste",
+      "linkProducts": "Artikel als Grocy-Produkt anlegen, wenn der Name passt",
+      "saved": "Abgleich mit „{{name}}“ läuft."
     }
   }
 }

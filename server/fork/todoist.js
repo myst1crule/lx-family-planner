@@ -346,6 +346,15 @@ export function createTodoistSync({ encryptJson, decryptJson, publishFamilyChang
         drop(mapping.localId);
         continue;
       }
+      if (local.isSelected === false && !local.inCart) {
+        // Taken off the LX list.
+        if (remote) {
+          await client.deleteTask(remote.id);
+          stats.deletedRemote += 1;
+        }
+        drop(mapping.localId);
+        continue;
+      }
       if (!remote) {
         if (lastState === 'done') {
           if (!local.inCart) {
@@ -410,7 +419,7 @@ export function createTodoistSync({ encryptJson, decryptJson, publishFamilyChang
     const unmappedRemote = remotes.filter(task => !mappedRemote.has(String(task.id)));
     const remoteByName = new Map(unmappedRemote.map(task => [normalizedName(task.content), task]));
     for (const local of locals) {
-      if (mappedLocal.has(local.id) || local.inCart || !local.name) continue;
+      if (mappedLocal.has(local.id) || local.inCart || local.isSelected === false || !local.name) continue;
       const match = remoteByName.get(normalizedName(local.name));
       if (match) {
         remoteByName.delete(normalizedName(local.name));

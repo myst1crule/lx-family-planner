@@ -1,13 +1,15 @@
 # LX Family fork: integrations
 
 This fork of [laxxx-lab/lx-family-planner](https://github.com/laxxx-lab/lx-family-planner)
-adds four integrations and a tablet mode that stays on. Set them up in
+adds integrations, shopping-list sync and a tablet mode that stays on. Set them up in
 **Parent Hub → Integrations & automation**.
 
 | Integration | Direction | What it does |
 | --- | --- | --- |
 | API tokens & webhooks | both | Scripts, Home Assistant, n8n or Node-RED read and change LX data with a token, and get a signed message when something changes. |
 | Home Assistant sensors | LX → HA | Appointments, chores, shopping list, waste pickup, meals and stars appear as `sensor.lx_family_*` entities. Every change fires the `lx_family_event` event. |
+| Shopping lists: Home Assistant to-do | both | The LX shopping list syncs with any Home Assistant to-do list, including Google Keep through the Google Keep Sync add-on, so "Hey Google, add milk to my shopping list" reaches LX. |
+| Shopping lists: Grocy | both | The LX shopping list syncs with a Grocy shopping list. Items that match a Grocy product are added as that product. |
 | Todoist | both | Chores and the shopping list sync with Todoist projects. Ticking a task off in Todoist ticks it off in LX, including stars and approval. |
 | Google Calendar | both | Google calendars show in LX (read-only). LX appointments are copied to one Google calendar, and edits made there come back. |
 | Tablet mode | – | A device stays in tablet mode in every section until someone leaves it on purpose. Each tablet chooses what may be changed on it. |
@@ -72,6 +74,8 @@ All optional, in `.env`:
 | `TODOIST_SYNC_INTERVAL_MINUTES` | `5` | Regular Todoist sync. Changes in LX are also sent after about 5 seconds. |
 | `GOOGLE_CALENDAR_SYNC_INTERVAL_MINUTES` | `10` | Regular Google sync. Changes in LX are also sent after a few seconds. |
 | `WEBHOOK_ALLOW_PRIVATE_HOSTS` | `true` | Allows webhooks to home-network addresses. Set `false` to allow only public targets. Loopback and link-local addresses are always blocked. |
+| `HA_TODO_SYNC_INTERVAL_SECONDS` | `30` | How often LX checks the Home Assistant to-do list. Changes in LX are sent after about 3 seconds. |
+| `GROCY_SYNC_INTERVAL_SECONDS` | `60` | How often LX checks Grocy. Changes in LX are sent after about 3 seconds. |
 | `APP_LANGUAGE` | `de` | Language of server-side text: push and Gotify/ntfy notifications, background sync messages, names of the projects created in Todoist. Set `en` for English. The app itself follows each device's language. |
 
 ---
@@ -265,6 +269,67 @@ automation:
         data:
           message: "Tomorrow: {{ state_attr('sensor.lx_family_next_waste_pickup', 'titles') | join(', ') }}"
 ```
+
+---
+
+## Shopping lists: Home Assistant to-do and Grocy
+
+**Parent Hub → Integrations & automation → Shopping lists.** Both can run at
+the same time, together with Todoist. LX is the hub, so an item added in any
+of them reaches all the others.
+
+How it syncs, for both:
+
+- Open items on the LX list are sent over; open items from the other list come
+  to LX. Items with the same name are linked instead of duplicated.
+- Ticking off, amounts, renames and removals go both ways. When an item changed
+  in both places since the last sync, LX's version wins.
+- Items ticked off in LX stay in LX as recent items and are ticked off over
+  there too, or removed there if you choose "Remove items there when they are
+  ticked off in LX".
+- Items that were already ticked off over there are left alone.
+- Only the main household's list ("Our home") syncs. Not available while
+  Bring! is connected.
+
+### Home Assistant to-do list (and Google Keep)
+
+Uses the Home Assistant connection from **Parent Hub → Home Assistant** and the
+standard `todo.*` actions; needs Home Assistant 2024.8 or newer. Any to-do
+entity works: HA's Shopping list and Local to-do, Google Keep Sync, Mealie,
+Microsoft To Do, CalDAV, AnyList and OurGroceries (HACS), and more. Lists that
+store only one line per item get the amount in brackets: `Milk (2 l)`.
+
+**Voice through Google.** Google Assistant and Gemini can only add to Google
+Keep (Google ended voice access for other list apps in 2023). The route is:
+
+`Hey Google, add milk to my shopping list` → Google Keep → Home Assistant
+([Google Keep Sync](https://github.com/watkins-matt/home-assistant-google-keep-sync)
+from HACS) → LX → Grocy / Todoist, if connected.
+
+1. Install HACS, then Google Keep Sync, and restart Home Assistant.
+2. Add the integration and pick the Keep list Google writes to (say one item
+   to Google first and look where it lands; usually "Shopping list").
+3. In its options, lower the polling interval from 15 minutes to 1–5 minutes.
+   Keep → HA runs on that interval; HA → Keep is immediate.
+4. In LX, choose the new `todo.…` list and press **Start syncing**.
+
+Google Keep Sync is unofficial. It signs in with a token that gives access to
+the whole Google account (the add-on's README suggests a separate Google
+account), and Google changes can break it until the add-on is updated. LX never
+sees that token.
+
+### Grocy
+
+Needs the Grocy address and an API key (Grocy → user menu → Manage API keys).
+For the Grocy add-on in Home Assistant, turn on its network port and use
+`http://<Home Assistant address>:<port>`; LX's API calls do not pass through
+Home Assistant's sidebar (ingress).
+
+- Choose which Grocy shopping list to sync.
+- Free-text items are stored as Grocy notes (`Milk (2 l)`, or the amount alone
+  when it is a number). Items whose name matches a Grocy product are added as
+  that product with its amount, so "purchased → add to stock" keeps working.
+  Product items keep Grocy's product name.
 
 ---
 

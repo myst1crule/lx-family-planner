@@ -33,7 +33,18 @@ const MESSAGES = {
     notifyTitleRequired: 'A notification needs a title.',
     syncAlreadyRunning: 'A sync is already running.',
     tabletUnlockWrong: 'That is not a parent PIN or the family password.',
-    tabletUnlockLocked: 'Too many wrong attempts. Please wait a minute.'
+    tabletUnlockLocked: 'Too many wrong attempts. Please wait a minute.',
+    shoppingBringConflict: 'Shopping list sync is unavailable while Bring! manages the shopping list. Disconnect Bring! first.',
+    haTodoNotSetUp: 'Choose a Home Assistant to-do list first.',
+    haTodoEntityRequired: 'Choose a Home Assistant to-do list (an entity starting with "todo.").',
+    haTodoEntityMissing: 'Home Assistant has no to-do list with this name. Check that the integration providing it is running.',
+    grocyNotConnected: 'Grocy is not connected.',
+    grocyUrlInvalid: 'Enter the full address of your Grocy, for example http://192.168.1.20:9283.',
+    grocyKeyRequired: 'Paste a Grocy API key (Grocy → Manage API keys).',
+    grocyRejected: 'Grocy rejected the API key.',
+    grocyUnavailable: 'Grocy could not be reached at this address. Check the address and that Grocy is running.',
+    grocyAddressBlocked: 'This address is not allowed for Grocy.',
+    grocyListMissing: 'This Grocy shopping list does not exist.'
   },
   de: {
     adultRequired: 'Nur ein Erwachsenenprofil kann diese Einstellung ändern.',
@@ -67,7 +78,18 @@ const MESSAGES = {
     notifyTitleRequired: 'Eine Benachrichtigung braucht einen Titel.',
     syncAlreadyRunning: 'Es läuft bereits ein Abgleich.',
     tabletUnlockWrong: 'Das ist weder eine Eltern-PIN noch das Familienpasswort.',
-    tabletUnlockLocked: 'Zu viele falsche Versuche. Bitte eine Minute warten.'
+    tabletUnlockLocked: 'Zu viele falsche Versuche. Bitte eine Minute warten.',
+    shoppingBringConflict: 'Der Einkaufslisten-Abgleich ist nicht verfügbar, solange Bring! die Einkaufsliste verwaltet. Trenne zuerst Bring!.',
+    haTodoNotSetUp: 'Wähle zuerst eine To-do-Liste aus Home Assistant.',
+    haTodoEntityRequired: 'Wähle eine To-do-Liste aus Home Assistant (eine Entität, die mit „todo.“ beginnt).',
+    haTodoEntityMissing: 'Home Assistant hat keine To-do-Liste mit diesem Namen. Prüfe, ob die Integration dahinter läuft.',
+    grocyNotConnected: 'Grocy ist nicht verbunden.',
+    grocyUrlInvalid: 'Gib die vollständige Adresse deines Grocy ein, zum Beispiel http://192.168.1.20:9283.',
+    grocyKeyRequired: 'Füge einen Grocy-API-Schlüssel ein (Grocy → API-Schlüssel verwalten).',
+    grocyRejected: 'Grocy hat den API-Schlüssel abgelehnt.',
+    grocyUnavailable: 'Grocy ist unter dieser Adresse nicht erreichbar. Prüfe die Adresse und ob Grocy läuft.',
+    grocyAddressBlocked: 'Diese Adresse ist für Grocy nicht erlaubt.',
+    grocyListMissing: 'Diese Grocy-Einkaufsliste gibt es nicht.'
   }
 };
 

@@ -1,19 +1,22 @@
 // Fork: settings for the integrations this fork adds (API tokens, webhooks,
-// Home Assistant sensors, Todoist, Google Calendar). Rendered once in the
+// Home Assistant sensors, shopping-list sync, Todoist, Google Calendar,
+// tablets). Rendered once in the
 // Parent center; everything else of the fork's UI lives in this folder.
 import React, { useState } from 'react';
-import { CalendarDays, CheckSquare, Home, Plug, Tablet, Webhook } from 'lucide-react';
+import { CalendarDays, CheckSquare, Home, Plug, ShoppingCart, Tablet, Webhook } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AutomationPanel from './AutomationPanel';
 import GoogleCalendarPanel from './GoogleCalendarPanel';
 import HomeAssistantBridgePanel from './HomeAssistantBridgePanel';
 import TodoistPanel from './TodoistPanel';
+import ShoppingSyncPanel from './ShoppingSyncPanel';
 import TabletWallPanel from './tablet/TabletWallPanel';
 import './fork.css';
 
 const TABS = [
   { id: 'automation', icon: Webhook, Panel: AutomationPanel },
   { id: 'homeAssistant', icon: Home, Panel: HomeAssistantBridgePanel },
+  { id: 'shopping', icon: ShoppingCart, Panel: ShoppingSyncPanel },
   { id: 'todoist', icon: CheckSquare, Panel: TodoistPanel },
   { id: 'google', icon: CalendarDays, Panel: GoogleCalendarPanel },
   { id: 'tablet', icon: Tablet, Panel: TabletWallPanel }

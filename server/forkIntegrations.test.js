@@ -87,10 +87,67 @@ const webhookReceiver = await listen(({ req, raw, send }) => {
 const haStates = new Map();
 const haEvents = [];
 const haDeleted = [];
+// To-do lists as Google Keep Sync (no descriptions) and HA's own list would show them.
+const haTodo = {
+  lists: {
+    'todo.google_keep_einkauf': { name: 'Einkauf (Keep)', features: 1 | 2 | 4 | 8, items: [] },
+    'todo.shopping_list': { name: 'Shopping List', features: 1 | 2 | 4 | 64, items: [] }
+  },
+  nextUid: 1
+};
+const haTodoState = ([entityId, list]) => ({
+  entity_id: entityId,
+  state: String(list.items.filter(item => item.status === 'needs_action').length),
+  attributes: { friendly_name: list.name, supported_features: list.features }
+});
+function handleHaTodo(req, url, body, send) {
+  if (req.method === 'GET' && url.pathname === '/api/states') {
+    return send(200, Object.entries(haTodo.lists).map(haTodoState));
+  }
+  const stateMatch = /^\/api\/states\/(todo\..+)$/.exec(url.pathname);
+  if (req.method === 'GET' && stateMatch) {
+    const list = haTodo.lists[stateMatch[1]];
+    return list ? send(200, haTodoState([stateMatch[1], list])) : send(404, { message: 'Entity not found.' });
+  }
+  const serviceMatch = /^\/api\/services\/todo\/(\w+)$/.exec(url.pathname);
+  if (req.method !== 'POST' || !serviceMatch) return false;
+  const list = haTodo.lists[body.entity_id];
+  if (!list) return send(400, { message: 'unknown entity' });
+  const find = ref => list.items.find(item => item.uid === ref || item.summary === ref);
+  switch (serviceMatch[1]) {
+    case 'get_items':
+      if (!url.searchParams.has('return_response')) return send(400, { message: 'needs return_response' });
+      return send(200, {
+        changed_states: [],
+        service_response: { [body.entity_id]: { items: list.items.map(item => ({ ...item })) } }
+      });
+    case 'add_item':
+      list.items.push({
+        uid: `uid-${haTodo.nextUid++}`,
+        summary: body.item,
+        status: 'needs_action',
+        ...(body.description && list.features & 64 ? { description: body.description } : {})
+      });
+      return send(200, []);
+    case 'update_item': {
+      const item = find(body.item);
+      if (!item) return send(400, { message: 'item not found' });
+      if (body.rename !== undefined) item.summary = body.rename;
+      if (body.status) item.status = body.status;
+      if (body.description !== undefined && list.features & 64) item.description = body.description;
+      return send(200, []);
+    }
+    case 'remove_item':
+      list.items = list.items.filter(item => !body.item.includes(item.uid));
+      return send(200, []);
+    default:
+      return send(400, { message: 'unknown service' });
+  }
+}
 const homeAssistant = await listen(({ req, url, body, send }) => {
   if (req.headers.authorization !== 'Bearer ha-test-token') return send(401, { message: 'unauthorized' });
   if (req.method === 'GET' && url.pathname === '/api/') return send(200, { message: 'API running.' });
-  if (req.method === 'GET' && url.pathname === '/api/states') return send(200, []);
+  if (handleHaTodo(req, url, body, send) !== false) return undefined;
   const stateMatch = /^\/api\/states\/(.+)$/.exec(url.pathname);
   if (stateMatch && req.method === 'POST') {
     haStates.set(stateMatch[1], body);
@@ -241,6 +298,40 @@ const googleMock = await listen(({ req, url, body, send }) => {
   }
   return send(404, { error: 'not found' });
 });
+// ---- mock: Grocy ---------------------------------------------------------------------
+
+const grocy = {
+  lists: [{ id: 1, name: 'Shopping list' }, { id: 2, name: 'Baumarkt' }],
+  products: [{ id: 5, name: 'Butter' }, { id: 7, name: 'Haferflocken' }],
+  items: [],
+  nextId: 1
+};
+const grocyMock = await listen(({ req, url, body, send }) => {
+  if (req.headers['grocy-api-key'] !== 'grocy-test-key') return send(401, { error_message: 'Unauthorized' });
+  const route = url.pathname.replace(/^\/grocy\/api/, '');
+  if (req.method === 'GET' && route === '/system/info') return send(200, { grocy_version: { Version: '4.5.0' } });
+  if (req.method === 'GET' && route === '/objects/shopping_lists') return send(200, grocy.lists);
+  if (req.method === 'GET' && route === '/objects/products') return send(200, grocy.products);
+  if (req.method === 'GET' && route === '/objects/shopping_list') return send(200, grocy.items);
+  if (req.method === 'POST' && route === '/objects/shopping_list') {
+    const id = grocy.nextId++;
+    grocy.items.push({ id, shopping_list_id: 1, product_id: null, note: '', amount: 1, done: 0, ...body });
+    return send(200, { created_object_id: id });
+  }
+  const itemMatch = /^\/objects\/shopping_list\/(\d+)$/.exec(route);
+  const item = itemMatch && grocy.items.find(entry => String(entry.id) === itemMatch[1]);
+  if (itemMatch && !item) return send(404, { error_message: 'not found' });
+  if (req.method === 'PUT' && item) {
+    Object.assign(item, body);
+    return send(204);
+  }
+  if (req.method === 'DELETE' && item) {
+    grocy.items = grocy.items.filter(entry => entry !== item);
+    return send(204);
+  }
+  return send(404, { error_message: 'not found' });
+});
+
 process.env.FORK_GOOGLE_API_BASE = `${googleMock.base}/calendar/v3`;
 process.env.FORK_GOOGLE_TOKEN_URL = `${googleMock.base}/token`;
 process.env.FORK_GOOGLE_AUTH_URL = `${googleMock.base}/auth`;
@@ -259,7 +350,7 @@ after(async () => {
   app.locals.stopHomeAssistantSockets?.();
   app.locals.stopNextcloudSyncDebounces?.();
   await Promise.all(
-    [server, webhookReceiver.server, homeAssistant.server, todoistMock.server, googleMock.server]
+    [server, webhookReceiver.server, homeAssistant.server, todoistMock.server, googleMock.server, grocyMock.server]
       .map(item => new Promise(resolve => item.close(resolve)))
   );
   // Let queued change-hub callbacks settle before the database closes.
@@ -916,4 +1007,178 @@ test('tablet: parents decide what the wall display may change, and the lock chec
     body: { secret: '4321' },
     expect: 403
   });
+});
+
+test('shopping mirror helpers keep names and amounts intact', async () => {
+  const mirror = await import('./fork/shoppingMirror.js');
+  const grocyModule = await import('./fork/grocy.js');
+  assert.equal(mirror.itemLabel('Milch', '2 l'), 'Milch (2 l)');
+  assert.equal(mirror.itemLabel('Milch', '1 Stk'), 'Milch');
+  assert.equal(mirror.itemLabel('Milch', '1 pc'), 'Milch');
+  assert.deepEqual(mirror.parseItemLabel('Milch (2 l)'), { name: 'Milch', quantity: '2 l' });
+  assert.deepEqual(mirror.parseItemLabel('Eier'), { name: 'Eier', quantity: '' });
+  assert.deepEqual(mirror.parseItemLabel('Kekse (Schoko) extra'), { name: 'Kekse (Schoko) extra', quantity: '' });
+  assert.equal(grocyModule.plainAmount('3'), 3);
+  assert.equal(grocyModule.plainAmount('2x'), 2);
+  assert.equal(grocyModule.plainAmount('1,5'), 1.5);
+  assert.equal(grocyModule.plainAmount('2 l'), null);
+  assert.equal(grocyModule.grocyBaseUrl('http://grocy.local:9283/shoppinglist?list=1'), 'http://grocy.local:9283');
+  assert.equal(grocyModule.grocyBaseUrl('https://home.example/grocy/api/'), 'https://home.example/grocy');
+  assert.equal(grocyModule.grocyBaseUrl('ftp://x'), null);
+});
+
+test('Home Assistant to-do list (e.g. Google Keep) syncs the shopping list both ways', async () => {
+  const keep = haTodo.lists['todo.google_keep_einkauf'];
+  keep.items.push(
+    { uid: 'keep-1', summary: 'Hafermilch (2 l)', status: 'needs_action' },
+    { uid: 'keep-2', summary: 'Alte Batterien', status: 'completed' }
+  );
+  const lxItem = async name => (await api('/api/bootstrap', { headers: session })).resources.shoppingItems
+    .find(item => item.name === name);
+  await api('/api/resources/shoppingItems', {
+    method: 'POST',
+    headers: session,
+    body: { id: 'shop-kaffee', name: 'Kaffeebohnen', quantity: '500 g', isSelected: true, inCart: false, household: 'familie' },
+    expect: 201
+  });
+
+  const lists = await api('/api/fork/ha-todo/lists', { headers: session });
+  assert.deepEqual(lists.lists.map(list => list.entityId), ['todo.google_keep_einkauf', 'todo.shopping_list']);
+  await api('/api/fork/ha-todo', { method: 'PUT', headers: session, body: { entityId: 'todo.nope' }, expect: 404 });
+
+  const enabled = await api('/api/fork/ha-todo', {
+    method: 'PUT', headers: session, body: { entityId: 'todo.google_keep_einkauf' }
+  });
+  assert.equal(enabled.haTodo.enabled, true);
+  assert.equal(enabled.haTodo.entityName, 'Einkauf (Keep)');
+  assert.equal(enabled.haTodo.lastError, '');
+  // LX -> Keep, with the amount in the text because Keep items are one line.
+  assert.ok(keep.items.some(item => item.summary === 'Kaffeebohnen (500 g)' && item.status === 'needs_action'));
+  // Keep -> LX, open items only.
+  const oatMilk = await lxItem('Hafermilch');
+  assert.equal(oatMilk.quantity, '2 l');
+  assert.equal(oatMilk.isSelected, true);
+  assert.equal(await lxItem('Alte Batterien'), undefined);
+  const exportedCount = keep.items.length;
+
+  // A second run changes nothing.
+  const again = await api('/api/fork/ha-todo/sync', { method: 'POST', headers: session });
+  assert.deepEqual(
+    Object.values(again.stats).reduce((sum, value) => sum + value, 0),
+    0,
+    `nothing to do: ${JSON.stringify(again.stats)}`
+  );
+  assert.equal(keep.items.length, exportedCount);
+
+  // Ticked off in Keep -> ticked off in LX.
+  keep.items.find(item => item.uid === 'keep-1').status = 'completed';
+  await api('/api/fork/ha-todo/sync', { method: 'POST', headers: session });
+  assert.equal((await lxItem('Hafermilch')).inCart, true);
+
+  // Ticked off and renamed in LX -> in Keep (after the debounce).
+  await api('/api/resources/shoppingItems/shop-kaffee', {
+    method: 'PATCH', headers: session, body: { inCart: true }
+  });
+  await waitFor(
+    () => keep.items.find(item => item.summary === 'Kaffeebohnen (500 g)')?.status === 'completed',
+    { label: 'tick-off reaches Home Assistant' }
+  );
+  await api('/api/resources/shoppingItems/shop-kaffee', {
+    method: 'PATCH', headers: session, body: { inCart: false, quantity: '1 kg' }
+  });
+  await waitFor(
+    () => keep.items.some(item => item.summary === 'Kaffeebohnen (1 kg)' && item.status === 'needs_action'),
+    { label: 'new amount reaches Home Assistant' }
+  );
+
+  // Said to Google: "add toothpaste" -> appears in Keep -> LX.
+  keep.items.push({ uid: 'keep-3', summary: 'Zahnpasta', status: 'needs_action' });
+  await api('/api/fork/ha-todo/sync', { method: 'POST', headers: session });
+  assert.equal((await lxItem('Zahnpasta')).isSelected, true);
+
+  // Removed in Keep -> off the LX list; deleted in LX -> gone from Keep.
+  keep.items = keep.items.filter(item => item.uid !== 'keep-3');
+  await api('/api/fork/ha-todo/sync', { method: 'POST', headers: session });
+  assert.equal(await lxItem('Zahnpasta'), undefined);
+  await api('/api/resources/shoppingItems/shop-kaffee', { method: 'DELETE', headers: session });
+  await waitFor(
+    () => !keep.items.some(item => item.summary.startsWith('Kaffeebohnen')),
+    { label: 'deletion reaches Home Assistant' }
+  );
+});
+
+test('Grocy shopping list syncs both ways and links Grocy products', async () => {
+  await api('/api/fork/grocy/connect', {
+    method: 'POST', headers: session, body: { url: `${grocyMock.base}/grocy`, apiKey: 'wrong' }, expect: 401
+  });
+  grocy.items.push(
+    { id: 101, shopping_list_id: 1, product_id: null, note: 'Eier (10 Stück)', amount: 1, done: 0 },
+    { id: 102, shopping_list_id: 1, product_id: 5, note: '', amount: 2, done: 0 },
+    { id: 103, shopping_list_id: 2, product_id: null, note: 'Schrauben', amount: 1, done: 0 }
+  );
+  const connected = await api('/api/fork/grocy/connect', {
+    method: 'POST',
+    headers: session,
+    body: { url: `${grocyMock.base}/grocy/shoppinglist`, apiKey: 'grocy-test-key' }
+  });
+  assert.equal(connected.grocy.baseUrl, `${grocyMock.base}/grocy`);
+  assert.equal(connected.grocy.grocyVersion, '4.5.0');
+  assert.deepEqual(connected.lists.map(list => list.name), ['Shopping list', 'Baumarkt']);
+  assert.equal(connected.grocy.enabled, false);
+
+  await api('/api/resources/shoppingItems', {
+    method: 'POST',
+    headers: session,
+    body: { id: 'shop-hafer', name: 'Haferflocken', quantity: '3', isSelected: true, inCart: false, household: 'familie' },
+    expect: 201
+  });
+  const enabled = await api('/api/fork/grocy', {
+    method: 'PUT', headers: session, body: { enabled: true, shoppingListId: 1 }
+  });
+  assert.equal(enabled.grocy.enabled, true);
+  assert.equal(enabled.grocy.lastError, '');
+  const lxItems = async () => (await api('/api/bootstrap', { headers: session })).resources.shoppingItems;
+  const byName = async name => (await lxItems()).find(item => item.name === name);
+
+  // Grocy -> LX: free text and product items; the other Grocy list stays out.
+  assert.equal((await byName('Eier')).quantity, '10 Stück');
+  assert.equal((await byName('Butter')).quantity, '2');
+  assert.equal(await byName('Schrauben'), undefined);
+  // LX -> Grocy: a known product is added as that product, with its amount.
+  const oats = grocy.items.find(item => item.product_id === 7);
+  assert.ok(oats, 'Haferflocken linked to the Grocy product');
+  assert.equal(oats.amount, 3);
+  // LX -> Grocy: other items as free text.
+  assert.ok(!grocy.items.some(item => item.note === 'Hafermilch (2 l)'), 'ticked-off LX items are not sent');
+
+  // Ticked off in Grocy -> in LX.
+  grocy.items.find(item => item.id === 101).done = 1;
+  await api('/api/fork/grocy/sync', { method: 'POST', headers: session });
+  assert.equal((await byName('Eier')).inCart, true);
+
+  // Changed in LX -> in Grocy.
+  const butter = await byName('Butter');
+  await api(`/api/resources/shoppingItems/${butter.id}`, {
+    method: 'PATCH', headers: session, body: { quantity: '4' }
+  });
+  await waitFor(() => grocy.items.find(item => item.id === 102)?.amount === 4, { label: 'amount reaches Grocy' });
+
+  // Home Assistant and Grocy at the same time: LX keeps them in step.
+  const keep = haTodo.lists['todo.google_keep_einkauf'];
+  keep.items.push({ uid: 'keep-9', summary: 'Spülmittel', status: 'needs_action' });
+  await api('/api/fork/ha-todo/sync', { method: 'POST', headers: session });
+  await waitFor(() => grocy.items.some(item => item.note === 'Spülmittel'), { label: 'Keep item reaches Grocy' });
+  await waitFor(
+    () => keep.items.some(item => item.summary === 'Butter (4)'),
+    { label: 'Grocy item reaches Keep' }
+  );
+
+  const status = await api('/api/fork/status', { headers: session });
+  assert.equal(status.grocy.enabled, true);
+  assert.equal(status.haTodo.enabled, true);
+
+  await api('/api/fork/grocy', { method: 'DELETE', headers: session });
+  await api('/api/fork/ha-todo', { method: 'DELETE', headers: session });
+  assert.equal((await api('/api/fork/grocy', { headers: session })).grocy.connected, false);
+  assert.equal((await api('/api/fork/ha-todo', { headers: session })).haTodo.configured, false);
 });
