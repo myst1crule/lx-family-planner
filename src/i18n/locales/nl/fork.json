@@ -394,5 +394,13 @@
       "label": "Snel gebruiken",
       "description": "Wat in Grocy bijna verloopt, met recepten"
     }
+  },
+  "claude": {
+    "title": "Claude koppelen",
+    "intro": "Laat Claude afspraken, taken, boodschappen en maaltijden opzoeken en toevoegen en het gezin een melding sturen. Verwijderen kan niet.",
+    "needsHttps": "Claude maakt verbinding vanaf internet, dus dit adres moet bereikbaar zijn via een openbaar https://-adres. docs/FORK.md laat zien hoe je alleen dit pad openzet.",
+    "stepToken": "Maak hierboven een API-token, alleen lezen of lezen en schrijven.",
+    "stepConnector": "Voeg in Claude een eigen connector toe met het openbare adres.",
+    "stepHeader": "Vul bij de aanvraagheaders in: Authorization: Bearer lxf_…"
   }
 }

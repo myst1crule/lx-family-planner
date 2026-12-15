@@ -6,6 +6,7 @@
 // of that, a token only reaches an allowlist of API areas, and a "read" token
 // only GET requests.
 import { getMember } from '../database.js';
+import { MCP_PATH } from './mcp.js';
 import { forkMessage } from './messages.js';
 import {
   createApiToken,
@@ -41,6 +42,8 @@ function matches(rules, path) {
 
 export function apiTokenMayUse(scope, method, path) {
   const upperMethod = String(method || 'GET').toUpperCase();
+  // Read tokens may ask here too: each tool checks the scope again.
+  if (path === MCP_PATH) return true;
   if (READ_METHODS.has(upperMethod)) return matches(READ_PATHS, path);
   if (scope !== 'write') return false;
   return matches(WRITE_PATHS, path);

@@ -8,6 +8,9 @@ Alle wichtigen Änderungen am LX Family Planner werden hier festgehalten.
 - Routinen auch für Erwachsene und Wochentage für jede Routine. Die Tage lassen sich jederzeit direkt an der Routine ändern; freie Tage unterbrechen keine Serie.
 - Routinen: einzelne Tage für zwei Wochen planen, Erinnerung bei offenen Schritten, Abhaken auf Dashboard und Tablet.
 - Tablet-Modus: je Tablet wählen, wessen Termine, Aufgaben und Routinen angezeigt werden.
+- Claude und Claude Duet: LX lässt sich als eigener Connector (MCP) hinzufügen.
+- Server- und Container-Protokolle sind auf Englisch.
+- Speiseplan: Frühstück, und nur geplante Gerichte werden angezeigt. Ein Gericht taucht auf Dashboard, Tablet und in der Tagesübersicht nicht mehr am selben Wochentag späterer Wochen auf.
 - Grocy: Die Kachel „Bald aufbrauchen“ zeigt ablaufende Lebensmittel mit passenden Rezepten.
 - Home Assistant: `sensor.lx_family_open_routines` und `routine.*`-Ereignisse.
 - Aufgaben können sich jedes Quartal oder jedes Jahr wiederholen.

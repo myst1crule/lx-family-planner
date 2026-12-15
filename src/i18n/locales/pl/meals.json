@@ -16,6 +16,7 @@
       "current": "Ten tydzień"
     },
     "mealTypes": {
+      "breakfast": "Śniadanie",
       "lunch": "Obiad",
       "dinner": "Kolacja"
     },

@@ -10,6 +10,9 @@ German version: [CHANGELOG.de.md](CHANGELOG.de.md)
 - Routines for adults, and weekdays for every routine. The days can be changed on the routine at any time; days off do not break a streak.
 - Routines: plan single dates for the next two weeks, get a reminder while steps are open, and tick steps off on the dashboard and tablet.
 - Tablet mode: choose whose events, tasks and routines each tablet shows.
+- Claude and Claude Duet: LX can be added as a custom connector (MCP).
+- Server and container logs are in English.
+- Meal plan: breakfast, and only planned meals are shown. A meal no longer reappears on the same weekday of later weeks on the dashboard, tablet and daily digest.
 - Grocy: a "Use soon" tile shows expiring food with matching recipes.
 - Home Assistant: `sensor.lx_family_open_routines` and `routine.*` events.
 - Chores can repeat every quarter or every year.

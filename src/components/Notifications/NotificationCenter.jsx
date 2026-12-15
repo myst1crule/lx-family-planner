@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { mealLabelKey, mealsOnDate } from '../../../shared/mealPlan.js'; // fork
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
@@ -207,7 +208,6 @@ export default function NotificationCenter() {
   const dailyBriefing = useMemo(() => {
     const now = new Date();
     const today = localDateKey(now);
-    const dayName = now.toLocaleDateString('de-DE', { weekday: 'long' });
     const belongsToHousehold = item =>
       (item.household || 'familie') === activeHousehold;
     const profileEvents = events
@@ -243,11 +243,7 @@ export default function NotificationCenter() {
             )
         )
       : [];
-    const todayMeals = meals.filter(
-      meal =>
-        meal.day === dayName &&
-        belongsToHousehold(meal)
-    );
+    const todayMeals = mealsOnDate(meals, today).filter(belongsToHousehold); // fork: this week only
     const openShopping = shoppingItems.filter(
       item =>
         item.isSelected &&
@@ -497,6 +493,7 @@ export default function NotificationCenter() {
                         <ArrowUpRight size={16} />
                       </button>
 
+                      {dailyBriefing.meals.length > 0 && ( // fork
                       <button
                         type="button"
                         className="digest-card tone-meal"
@@ -512,13 +509,14 @@ export default function NotificationCenter() {
                           <p>
                             {dailyBriefing.meals.length
                               ? dailyBriefing.meals
-                                  .map(meal => meal.meal)
+                                  .map(meal => (mealLabelKey(meal.meal) ? t(mealLabelKey(meal.meal)) : meal.meal))
                                   .join(' · ')
                               : t('center.digest.meals.empty')}
                           </p>
                         </div>
                         <ArrowUpRight size={16} />
                       </button>
+                      )}
 
                       <button
                         type="button"

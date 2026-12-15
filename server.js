@@ -7,7 +7,7 @@ let isShuttingDown = false;
 function shutdown(signal) {
   if (isShuttingDown) return;
   isShuttingDown = true;
-  console.log(`${signal}: Server wird sauber beendet ...`);
+  console.log(`${signal}: shutting down cleanly ...`);
   server.close(() => {
     database.close();
     process.exit(0);

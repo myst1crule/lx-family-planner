@@ -13,7 +13,7 @@ function argumentValue(name) {
 const sourceFile = argumentValue('--database');
 if (!sourceFile) {
   throw new Error(
-    'Bitte die zu prüfende Sicherung mit --database angeben.'
+    'Name the backup to check with --database.'
   );
 }
 
@@ -21,7 +21,7 @@ const resolvedSource = path.resolve(sourceFile);
 const baseline = createDataManifest(resolvedSource);
 if (!baseline.ok) {
   throw new Error(
-    'Die Ausgangssicherung ist nicht konsistent und wird nicht migriert.'
+    'The source backup is not consistent and is not migrated.'
   );
 }
 
@@ -47,12 +47,12 @@ try {
   if (!result.ok) {
     result.errors.forEach(error => console.error(`- ${error}`));
     throw new Error(
-      'Die neue Version verändert bestehende Familieninhalte unerwartet.'
+      'The new version changes existing family content unexpectedly.'
     );
   }
   const migrated = createDataManifest(simulationDatabase);
   console.log(
-    `Update-Simulation erfolgreich (Datenbankschema ${migrated.sqliteUserVersion}).`
+    `Update simulation passed (database schema ${migrated.sqliteUserVersion}).`
   );
 } finally {
   fs.rmSync(simulationDirectory, { recursive: true, force: true });

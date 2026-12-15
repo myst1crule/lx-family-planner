@@ -16,6 +16,7 @@
       "current": "本周"
     },
     "mealTypes": {
+      "breakfast": "早餐",
       "lunch": "午餐",
       "dinner": "晚餐"
     },

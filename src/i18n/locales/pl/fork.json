@@ -394,5 +394,13 @@
       "label": "Zużyj wkrótce",
       "description": "Co w Grocy wkrótce się przeterminuje, z przepisami"
     }
+  },
+  "claude": {
+    "title": "Połącz Claude",
+    "intro": "Pozwala Claude sprawdzać i dodawać wydarzenia, zadania, zakupy i posiłki oraz powiadamiać rodzinę. Niczego nie może usunąć.",
+    "needsHttps": "Claude łączy się z internetu, więc ten adres musi być dostępny pod publicznym adresem https://. docs/FORK.md pokazuje, jak otworzyć tylko tę jedną ścieżkę.",
+    "stepToken": "Utwórz powyżej token API: tylko do odczytu albo do odczytu i zapisu.",
+    "stepConnector": "W Claude dodaj własny konektor z publicznym adresem.",
+    "stepHeader": "W nagłówkach żądania wpisz: Authorization: Bearer lxf_…"
   }
 }

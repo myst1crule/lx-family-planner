@@ -99,7 +99,7 @@ async function accessToken() {
   const config = firebasePushConfig();
   if (!config.configured) {
     const error = new Error(
-      'Android-Push ist auf diesem Server noch nicht eingerichtet.'
+      'Android push is not set up on this server yet.'
     );
     error.code = 'FCM_NOT_CONFIGURED';
     throw error;
@@ -111,7 +111,7 @@ async function accessToken() {
   const token = await cachedAuth.getAccessToken();
   if (!token) {
     const error = new Error(
-      'Firebase konnte keinen gültigen Zugangsschlüssel ausstellen.'
+      'Firebase could not issue a valid access key.'
     );
     error.code = 'FCM_AUTH_FAILED';
     throw error;
@@ -207,7 +207,7 @@ export async function sendFirebaseNotification({
   if (!response.ok) {
     const error = new Error(
       payload?.error?.message ||
-      `Firebase hat die Nachricht abgelehnt (${response.status}).`
+      `Firebase rejected the message (${response.status}).`
     );
     error.statusCode = response.status;
     error.firebaseCode = firebaseErrorCode(payload);

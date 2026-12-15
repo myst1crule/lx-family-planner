@@ -338,7 +338,7 @@ async function fetchLiveCatalog(locale) {
       client.loadCatalog(locale),
       new Promise((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error('Bring!-Katalog Zeitüberschreitung')),
+          () => reject(new Error('Bring! catalog timed out')),
           CATALOG_TIMEOUT_MS
         );
       })
@@ -366,14 +366,14 @@ export async function loadBringCatalog(locale = DEFAULT_CATALOG_LOCALE) {
         catalogLocale
       );
       if (liveCatalog.total === 0) {
-        throw new Error('Bring!-Katalog ist leer');
+        throw new Error('Bring! catalog is empty');
       }
       cachedCatalogs.set(catalogLocale, liveCatalog);
     } catch (error) {
       if (!cachedCatalogs.has(catalogLocale)) {
         cachedCatalogs.set(catalogLocale, fallbackCatalog(catalogLocale));
       }
-      console.warn(`Bring!-Katalog nicht erreichbar: ${error.message}`);
+      console.warn(`Bring! catalog not reachable: ${error.message}`);
     } finally {
       pendingCatalogs.delete(catalogLocale);
     }

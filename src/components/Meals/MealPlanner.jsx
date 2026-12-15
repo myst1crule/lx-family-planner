@@ -5,6 +5,7 @@ import {
   UtensilsCrossed,
   ShoppingBag,
   Edit3,
+  Plus,
   BookOpen,
   Trash2,
   X,
@@ -13,6 +14,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import RecipeBook from './RecipeBook';
+import { MEAL_DAYS as DAYS, MEAL_TYPES, mealLabelKey } from '../../../shared/mealPlan.js'; // fork
 import { recipeShareTargetFromUrl } from '../../../shared/recipeShareTarget.js';
 import { formatDate, getWeekdayNames } from '../../utils/formatting';
 import {
@@ -20,14 +22,6 @@ import {
   shiftWeekStart,
   weekStartFor
 } from '../../utils/mealPlanWeek.js';
-
-// Gespeicherte Schlüssel im Speiseplan (meal.day / meal.meal) bleiben deutsch –
-// nur die Anzeige wird übersetzt.
-const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-const MEAL_TYPE_LABEL_KEYS = {
-  Mittagessen: 'planner.mealTypes.lunch',
-  Abendessen: 'planner.mealTypes.dinner'
-};
 
 export default function MealPlanner() {
   const { t } = useTranslation('meals');
@@ -63,7 +57,7 @@ export default function MealPlanner() {
     return index >= 0 ? weekdayLabels[index] : day;
   };
   const mealLabelFor = mealType =>
-    MEAL_TYPE_LABEL_KEYS[mealType] ? t(MEAL_TYPE_LABEL_KEYS[mealType]) : mealType;
+    mealLabelKey(mealType) ? t(mealLabelKey(mealType)) : mealType;
 
   const handleStartEditSlot = (day, mealType, existingMeal) => {
     setSelectedMealSlot({ day, meal: mealType, id: existingMeal?.id || '' });
@@ -185,8 +179,11 @@ export default function MealPlanner() {
                 mealBelongsToWeek(meal, visibleWeekStart, currentWeekStart) &&
                 (meal.household || 'familie') === activeHousehold
               );
-              const mittag = dayMeals.find(m => m.meal === 'Mittagessen');
-              const abend = dayMeals.find(m => m.meal === 'Abendessen');
+              // fork: only planned meals are shown; the others are offered below
+              const planned = MEAL_TYPES
+                .map(type => ({ type, meal: dayMeals.find(meal => meal.meal === type.name) }))
+                .filter(({ meal }) => meal?.recipe);
+              const open = MEAL_TYPES.filter(type => !planned.some(entry => entry.type === type));
               const dayLabel = weekdayLabels[dayIndex] || dayName;
 
               return (
@@ -195,73 +192,50 @@ export default function MealPlanner() {
                     📅 {dayLabel}
                   </div>
 
-                  {/* Mittagessen */}
-                  <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius-md)', marginBottom: 10 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                        ☀️ {t('planner.mealTypes.lunch')}
-                      </span>
-                      <button
-                        className="icon-circle-btn"
-                        style={{ width: 26, height: 26 }}
-                        onClick={() => handleStartEditSlot(dayName, 'Mittagessen', mittag)}
-                        aria-label={t('planner.slots.editAria', { day: dayLabel, meal: t('planner.mealTypes.lunch') })}
-                      >
-                        <Edit3 size={13} />
-                      </button>
-                    </div>
-
-                    {mittag?.recipe ? (
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>{mittag.recipe}</div>
-                        {mittag.ingredients && mittag.ingredients.length > 0 && (
-                          <button
-                            className="btn-secondary"
-                            style={{ padding: '3px 8px', fontSize: '0.75rem', marginTop: 6, width: '100%', justifyContent: 'center' }}
-                            onClick={() => handleAddAllToShopping(mittag.ingredients)}
-                          >
-                            <ShoppingBag size={12} /> {t('planner.slots.addIngredients', { count: mittag.ingredients.length })}
-                          </button>
-                        )}
+                  {planned.map(({ type, meal }) => (
+                    <div key={type.id} style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius-md)', marginBottom: 10 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                          {type.icon} {mealLabelFor(type.name)}
+                        </span>
+                        <button
+                          className="icon-circle-btn"
+                          style={{ width: 26, height: 26 }}
+                          onClick={() => handleStartEditSlot(dayName, type.name, meal)}
+                          aria-label={t('planner.slots.editAria', { day: dayLabel, meal: mealLabelFor(type.name) })}
+                        >
+                          <Edit3 size={13} />
+                        </button>
                       </div>
-                    ) : (
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', italic: 'true' }}>{t('planner.slots.empty')}</div>
-                    )}
-                  </div>
-
-                  {/* Abendessen */}
-                  <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius-md)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                        🌙 {t('planner.mealTypes.dinner')}
-                      </span>
-                      <button
-                        className="icon-circle-btn"
-                        style={{ width: 26, height: 26 }}
-                        onClick={() => handleStartEditSlot(dayName, 'Abendessen', abend)}
-                        aria-label={t('planner.slots.editAria', { day: dayLabel, meal: t('planner.mealTypes.dinner') })}
-                      >
-                        <Edit3 size={13} />
-                      </button>
+                      <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>{meal.recipe}</div>
+                      {meal.ingredients?.length > 0 && (
+                        <button
+                          className="btn-secondary"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', marginTop: 6, width: '100%', justifyContent: 'center' }}
+                          onClick={() => handleAddAllToShopping(meal.ingredients)}
+                        >
+                          <ShoppingBag size={12} /> {t('planner.slots.addIngredients', { count: meal.ingredients.length })}
+                        </button>
+                      )}
                     </div>
+                  ))}
 
-                    {abend?.recipe ? (
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>{abend.recipe}</div>
-                        {abend.ingredients && abend.ingredients.length > 0 && (
-                          <button
-                            className="btn-secondary"
-                            style={{ padding: '3px 8px', fontSize: '0.75rem', marginTop: 6, width: '100%', justifyContent: 'center' }}
-                            onClick={() => handleAddAllToShopping(abend.ingredients)}
-                          >
-                            <ShoppingBag size={12} /> {t('planner.slots.addIngredients', { count: abend.ingredients.length })}
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', italic: 'true' }}>{t('planner.slots.empty')}</div>
-                    )}
-                  </div>
+                  {open.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {open.map(type => (
+                        <button
+                          type="button"
+                          key={type.id}
+                          className="btn-secondary"
+                          style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+                          onClick={() => handleStartEditSlot(dayName, type.name, dayMeals.find(meal => meal.meal === type.name))}
+                          aria-label={t('planner.slots.editAria', { day: dayLabel, meal: mealLabelFor(type.name) })}
+                        >
+                          <Plus size={13} /> {mealLabelFor(type.name)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}

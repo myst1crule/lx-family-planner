@@ -16,6 +16,7 @@
       "current": "Questa settimana"
     },
     "mealTypes": {
+      "breakfast": "Colazione",
       "lunch": "Pranzo",
       "dinner": "Cena"
     },

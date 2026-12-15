@@ -110,7 +110,7 @@ test('restore refuses tampered and out-of-directory backups', () => {
         databaseFile,
         serverStopped: true
       }),
-      /beschädigt|Prüfmanifest/
+      /damaged|check manifest/
     );
     fs.copyFileSync(databaseFile, outsideFile);
     assert.throws(
@@ -120,7 +120,7 @@ test('restore refuses tampered and out-of-directory backups', () => {
         databaseFile,
         serverStopped: true
       }),
-      /Backup-Ordner/
+      /backup folder/
     );
     assert.equal(readTestDatabase(databaseFile), 'sicher');
   } finally {
@@ -131,6 +131,6 @@ test('restore refuses tampered and out-of-directory backups', () => {
 test('restore requires an explicit stopped-server confirmation', () => {
   assert.throws(
     () => restoreDatabaseBackup(),
-    /Server muss vor der Wiederherstellung angehalten/
+    /server must be stopped before restoring/
   );
 });

@@ -238,7 +238,7 @@ async function synologyCurlDavRequest(
       child.once('error', error => reject(error));
       child.once('close', code => {
         if (code !== 0) {
-          reject(new Error(stderr.trim() || 'Der Synology-CalDAV-Abruf ist fehlgeschlagen.'));
+          reject(new Error(stderr.trim() || 'The Synology CalDAV request failed.'));
           return;
         }
         resolve(Buffer.concat(chunks).toString('utf8'));
@@ -246,7 +246,7 @@ async function synologyCurlDavRequest(
       child.stdin.end(`user = "${curlConfigValue(username)}:${curlConfigValue(password)}"\n`);
     });
     const marker = output.lastIndexOf(SYNLOGY_CURL_MARKER);
-    if (marker < 0) throw new Error('Der Synology-CalDAV-Abruf lieferte keinen Status.');
+    if (marker < 0) throw new Error('The Synology CalDAV request returned no status.');
     return {
       status: Number(output.slice(marker + SYNLOGY_CURL_MARKER.length).trim()),
       body: output.slice(0, marker).replace(/\n$/, '')

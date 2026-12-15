@@ -394,5 +394,13 @@
       "label": "尽快食用",
       "description": "Grocy 中即将到期的食品及相关食谱"
     }
+  },
+  "claude": {
+    "title": "连接 Claude",
+    "intro": "让 Claude 查询和添加日程、任务、购物项和餐食，并通知家人。它无法删除任何内容。",
+    "needsHttps": "Claude 从互联网连接，因此此地址必须能通过公开的 https:// 地址访问。docs/FORK.md 说明了如何只开放这一个路径。",
+    "stepToken": "在上方创建 API 令牌（只读或读写）。",
+    "stepConnector": "在 Claude 中用公开地址添加自定义连接器。",
+    "stepHeader": "在请求标头中填写：Authorization: Bearer lxf_…"
   }
 }

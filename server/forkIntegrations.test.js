@@ -1343,3 +1343,93 @@ test('routines: dates, reminders, wall display, sensors and events', async () =>
   assert.equal((await reminders()).length, 1);
   assert.ok(off.id);
 });
+
+test('Claude connector: tools follow the token and LX\'s own rules', async () => {
+  const makeToken = async (scope, memberId = parent.id) =>
+    (await api('/api/fork/tokens', {
+      method: 'POST', headers: session, body: { name: `Claude ${scope}`, scope, memberId }, expect: 201
+    })).secret;
+  const write = await makeToken('write');
+  const read = await makeToken('read');
+  let nextId = 1;
+  const rpc = async (token, method, params) =>
+    (await api('/api/fork/mcp', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: { jsonrpc: '2.0', id: nextId++, method, params }
+    }));
+  const tool = async (token, name, args = {}) => {
+    const { result } = await rpc(token, 'tools/call', { name, arguments: args });
+    const value = result.content[0].text;
+    return result.isError ? { error: value } : JSON.parse(value);
+  };
+
+  // Sign-in, handshake and what is refused.
+  const ping = { jsonrpc: '2.0', id: 1, method: 'ping' };
+  await api('/api/fork/mcp', { method: 'POST', body: ping, expect: 401 });
+  await api('/api/fork/mcp', { method: 'POST', headers: session, body: ping, expect: 401 });
+  await api('/api/fork/mcp', { method: 'POST', headers: { authorization: 'Bearer lxf_wrong' }, body: ping, expect: 401 });
+  await api('/api/fork/mcp', { headers: { authorization: `Bearer ${read}` }, expect: 405 });
+  await api('/api/fork/mcp', {
+    method: 'POST', headers: { authorization: `Bearer ${read}` },
+    body: { jsonrpc: '2.0', method: 'notifications/initialized' }, expect: 202
+  });
+  const hello = await rpc(read, 'initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+  assert.equal(hello.result.protocolVersion, '2025-06-18');
+  assert.equal((await rpc(read, 'initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-11-25');
+  assert.equal((await rpc(read, 'nope')).error.code, -32601);
+  assert.equal((await rpc(read, 'tools/call', { name: 'constructor' })).error.code, -32602);
+
+  const names = async token => (await rpc(token, 'tools/list')).result.tools;
+  assert.ok((await names(read)).every(entry => entry.annotations.readOnlyHint));
+  assert.ok((await names(write)).some(entry => entry.name === 'add_event' && !entry.annotations.readOnlyHint));
+  assert.match((await tool(read, 'add_shopping_items', { items: [{ name: 'Kaffee' }] })).error, /read-only/);
+
+  // Appointments: all-day end dates are exclusive inside LX only.
+  const trip = await tool(write, 'add_event', { title: 'Ausflug', date: '2030-05-04', last_day: '2030-05-05', people: ['mia'] });
+  assert.equal(trip.added.lastDay, '2030-05-05');
+  assert.deepEqual(trip.added.people, ['Mia']);
+  const range = (from, to, person) => tool(read, 'list_events', { from, to, ...(person ? { person } : {}) });
+  assert.equal((await range('2030-05-05', '2030-05-05')).events[0].title, 'Ausflug');
+  assert.equal((await range('2030-05-06', '2030-05-06')).total, 0);
+  assert.equal((await range('2030-05-04', '2030-05-04', 'Alex')).total, 0);
+  assert.match((await tool(write, 'add_event', { title: 'X', date: 'morgen' })).error, /wrong format/);
+  assert.match((await tool(write, 'add_event', { title: 'X', date: '2030-05-04', people: ['Bob'] })).error, /Alex, Mia/);
+
+  // A child's chore waits for a parent, and a second call does not undo it.
+  const chore = (await tool(write, 'add_task', { title: 'Tisch decken', person: 'Mia' })).added;
+  assert.equal(chore.stars, 0);
+  assert.ok((await tool(read, 'list_tasks', { person: 'Mia' })).tasks.some(task => task.id === chore.id));
+  assert.equal((await tool(write, 'complete_task', { id: chore.id })).updated.status, 'waiting for approval');
+  assert.equal((await tool(write, 'complete_task', { id: chore.id })).unchanged.status, 'waiting for approval');
+
+  const items = { items: [{ name: 'Kaffeebohnen', quantity: '1 kg' }, { name: 'kaffeebohnen' }] };
+  assert.deepEqual(await tool(write, 'add_shopping_items', items), { added: ['Kaffeebohnen'], alreadyListed: ['Kaffeebohnen'] });
+
+  const dinner = { date: '2030-05-08', meal: 'dinner', dish: 'Suppe' };
+  await tool(write, 'plan_meal', dinner);
+  assert.match((await tool(write, 'plan_meal', { ...dinner, dish: 'Pizza' })).error, /already planned/);
+  await tool(write, 'plan_meal', { ...dinner, dish: 'Pizza', replace: true });
+  assert.deepEqual((await tool(read, 'list_meals', { week_of: '2030-05-06' })).meals, [
+    { date: '2030-05-08', meal: 'dinner', dish: 'Pizza' }
+  ]);
+
+  assert.ok((await tool(write, 'notify_family', { title: 'Hallo', people: ['Alex'] })).delivered >= 1);
+  assert.ok((await tool(read, 'get_overview')).shopping.some(item => item.name === 'Kaffeebohnen'));
+
+  // A child's token stays within a child's rights.
+  const childToken = await makeToken('write', child.id);
+  assert.ok((await tool(childToken, 'add_task', { title: 'Nein', person: 'Alex' })).error);
+  assert.ok((await tool(childToken, 'notify_family', { title: 'Nein' })).error);
+});
+
+test('a meal saved without a week stays in the week it was saved in', async () => {
+  const { record } = await api('/api/resources/meals', {
+    method: 'POST', headers: session, expect: 201,
+    body: { day: 'Montag', meal: 'Frühstück', recipe: 'Müsli', household: 'familie' }
+  });
+  const savedAt = Date.parse('2026-03-04T10:00:00Z');
+  database.prepare('UPDATE family_records SET updated_at = ? WHERE id = ?').run(savedAt, record.id);
+  const { resources } = await api('/api/bootstrap', { headers: session });
+  assert.equal(resources.meals.find(meal => meal.id === record.id).weekStart, '2026-03-02');
+});

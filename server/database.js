@@ -1,3 +1,5 @@
+import { mealSlotOf } from '../shared/mealPlan.js'; // fork
+import { dateKeyInZone } from './fork/familySummary.js'; // fork
 import fs from 'fs';
 import path from 'path';
 import {
@@ -951,7 +953,13 @@ function normalizeRecord(type, record, familyId) {
 function parseRecordRow(row) {
   if (!row) return null;
   try {
-    return normalizeRecord(row.type, JSON.parse(row.data_json), row.family_id);
+    const record = normalizeRecord(row.type, JSON.parse(row.data_json), row.family_id);
+    // fork: a meal saved without a week belongs to the week it was saved in,
+    // not to every week. Stored data stays untouched until it is edited.
+    if (row.type === 'meals' && !record.weekStart) {
+      record.weekStart = mealSlotOf(dateKeyInZone(new Date(row.updated_at))).weekStart;
+    }
+    return record;
   } catch {
     return {
       id: row.id,
@@ -4527,7 +4535,7 @@ function importLegacyDatabase() {
   try {
     legacy = JSON.parse(fs.readFileSync(LEGACY_DATABASE_FILE, 'utf8'));
   } catch (error) {
-    console.error('Legacy-Datenbank konnte nicht gelesen werden:', error);
+    console.error('The legacy database could not be read:', error);
     return;
   }
 

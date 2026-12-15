@@ -34,7 +34,7 @@ const keep = keepArgument === undefined ? 3 : Number(keepArgument);
 if (mode === 'restore') {
   if (!args.includes('--confirm-stopped')) {
     throw new Error(
-      'Wiederherstellung abgebrochen: --confirm-stopped fehlt.'
+      'Restore cancelled: --confirm-stopped is missing.'
     );
   }
   const requestedFile = args[1]?.startsWith('--') ? '' : args[1] || '';
@@ -42,19 +42,19 @@ if (mode === 'restore') {
     backupFile: requestedFile,
     serverStopped: true
   });
-  console.log(`Datenbank wiederhergestellt: ${restored.file}`);
-  console.log(`Verwendete Sicherung: ${restored.source}`);
+  console.log(`Database restored: ${restored.file}`);
+  console.log(`Backup used: ${restored.source}`);
   if (restored.safetyBackupFile) {
-    console.log(`Sicherung vor Wiederherstellung: ${restored.safetyBackupFile}`);
+    console.log(`Backup made before restoring: ${restored.safetyBackupFile}`);
   }
 } else if (mode === 'prune') {
   const retention = pruneDatabaseBackups({ keep });
-  console.log(`Sicherungen behalten: ${retention.kept.length}`);
-  console.log(`Alte Sicherungen entfernt: ${retention.removed.length}`);
+  console.log(`Backups kept: ${retention.kept.length}`);
+  console.log(`Old backups removed: ${retention.removed.length}`);
 } else {
   const backup = createDatabaseBackup({ keep });
-  console.log(`Datenbanksicherung erstellt: ${backup.file}`);
-  console.log(`Prüfmanifest erstellt: ${backup.manifestFile}`);
-  console.log(`Sicherungen behalten: ${backup.retention.kept.length}`);
-  console.log(`Alte Sicherungen entfernt: ${backup.retention.removed.length}`);
+  console.log(`Database backup created: ${backup.file}`);
+  console.log(`Check manifest created: ${backup.manifestFile}`);
+  console.log(`Backups kept: ${backup.retention.kept.length}`);
+  console.log(`Old backups removed: ${backup.retention.removed.length}`);
 }

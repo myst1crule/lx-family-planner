@@ -394,5 +394,13 @@
       "label": "Bald aufbrauchen",
       "description": "Was in Grocy bald abläuft, mit passenden Rezepten"
     }
+  },
+  "claude": {
+    "title": "Claude verbinden",
+    "intro": "Claude kann Termine, Aufgaben, Einkäufe und Essen nachschlagen und eintragen und die Familie benachrichtigen. Löschen kann es nichts.",
+    "needsHttps": "Claude greift aus dem Internet zu. Diese Adresse muss daher über eine öffentliche https://-Adresse erreichbar sein. docs/FORK.md zeigt, wie du nur diesen einen Pfad freigibst.",
+    "stepToken": "Erstelle oben einen API-Token, nur lesend oder mit Schreibzugriff.",
+    "stepConnector": "Füge in Claude einen eigenen Connector mit der öffentlichen Adresse hinzu.",
+    "stepHeader": "Trage bei den Anfrage-Headern ein: Authorization: Bearer lxf_…"
   }
 }

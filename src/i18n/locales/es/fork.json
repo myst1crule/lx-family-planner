@@ -394,5 +394,13 @@
       "label": "Usar pronto",
       "description": "Lo que caduca pronto en Grocy, con recetas"
     }
+  },
+  "claude": {
+    "title": "Conectar Claude",
+    "intro": "Permite a Claude consultar y añadir eventos, tareas, compras y comidas, y avisar a la familia. No puede borrar nada.",
+    "needsHttps": "Claude se conecta desde Internet, así que esta dirección debe ser accesible en una dirección pública https://. docs/FORK.md explica cómo abrir solo esta ruta.",
+    "stepToken": "Crea arriba un token de API, de solo lectura o de lectura y escritura.",
+    "stepConnector": "En Claude, añade un conector personalizado con la dirección pública.",
+    "stepHeader": "En los encabezados de solicitud, escribe: Authorization: Bearer lxf_…"
   }
 }

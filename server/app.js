@@ -1534,7 +1534,7 @@ async function syncAllCalendarSubscriptions() {
       await syncCalendarSubscription(subscription);
     } catch (error) {
       console.warn(
-        `Kalender-Abo ${subscription.id} (${subscription.host}) konnte nicht synchronisiert werden:`,
+        `Calendar subscription ${subscription.id} (${subscription.host}) could not be synced:`,
         error.message
       );
     }
@@ -1719,7 +1719,7 @@ async function sendWebPushEvent(
     .filter(result => result.status === 'rejected')
     .forEach(result => {
       console.error(
-        'Browser-Benachrichtigung fehlgeschlagen:',
+        'Browser notification failed:',
         result.reason?.message || result.reason
       );
     });
@@ -1834,7 +1834,7 @@ async function sendNativePushEvent(
     .filter(result => result.status === 'rejected')
     .forEach(result => {
       console.error(
-        'Android-Benachrichtigung fehlgeschlagen:',
+        'Android notification failed:',
         result.reason?.message || result.reason
       );
     });
@@ -1871,7 +1871,7 @@ function queueWebPushEvent(familyId, eventKey, payload) {
     ]
   }).catch(error => {
     console.error(
-      'Browser-Benachrichtigung fehlgeschlagen:',
+      'Browser notification failed:',
       error.message
     );
   });
@@ -1882,7 +1882,7 @@ function queueWebPushEvent(familyId, eventKey, payload) {
     ]
   }).catch(error => {
     console.error(
-      'Android-Benachrichtigung fehlgeschlagen:',
+      'Android notification failed:',
       error.message
     );
   });
@@ -4220,10 +4220,10 @@ async function sendNtfyNotification(
 
 function queueGotifyNotification(familyId, eventKey, payload) {
   void sendGotifyNotification(familyId, eventKey, payload).catch(error => {
-    console.error('Gotify-Benachrichtigung fehlgeschlagen:', error.message);
+    console.error('Gotify notification failed:', error.message);
   });
   void sendNtfyNotification(familyId, eventKey, payload).catch(error => {
-    console.error('ntfy-Benachrichtigung fehlgeschlagen:', error.message);
+    console.error('ntfy notification failed:', error.message);
   });
 }
 
@@ -4523,7 +4523,7 @@ async function enrichDashboardLinkPreview(value) {
     };
   } catch (error) {
     console.warn(
-      `Medien-Cover für ${value.url} konnte nicht geladen werden:`,
+      `Media cover for ${value.url} could not be loaded:`,
       error.message
     );
     return {
@@ -5247,7 +5247,7 @@ export function createApp() {
         publishFamilyChange(familyId, 'nextcloud-events');
       } catch (error) {
         console.warn(
-          `Direkte Nextcloud-Synchronisation für Familie ${familyId} ist fehlgeschlagen:`,
+          `Immediate Nextcloud sync for family ${familyId} failed:`,
           error.message
         );
       }
@@ -5286,7 +5286,7 @@ export function createApp() {
         }
         repair = true;
         console.warn(
-          `Das verwaltete Family-Cloud-Konto fÃ¼r Familie ${familyId} fehlt oder besitzt ungÃ¼ltige Zugangsdaten und wird neu eingerichtet.`
+          `The managed Family Cloud account of family ${familyId} is missing or has invalid credentials and is being set up again.`
         );
       }
     }
@@ -5297,7 +5297,7 @@ export function createApp() {
       await performNextcloudSync(familyId, result.integration);
     } catch (error) {
       console.warn(
-        `Erster Nextcloud-Abgleich für Familie ${familyId} ist fehlgeschlagen:`,
+        `First Nextcloud sync for family ${familyId} failed:`,
         error.message
       );
     }
@@ -5327,7 +5327,7 @@ export function createApp() {
             message: error.message
           });
           console.warn(
-            `Family Cloud für Familie ${family.id} konnte nicht automatisch eingerichtet werden:`,
+            `Family Cloud for family ${family.id} could not be set up automatically:`,
             error.message
           );
         }
@@ -5510,7 +5510,7 @@ export function createApp() {
       } catch (error) {
         errors.push({ messageId: message.id, error: error.message });
         console.warn(
-          `Chatfoto ${message.id} der Familie ${familyId} konnte nicht in die Cloud verschoben werden:`,
+          `Chat photo ${message.id} of family ${familyId} could not be moved to the cloud:`,
           error.message
         );
       }
@@ -5747,7 +5747,7 @@ export function createApp() {
             }
           } catch (error) {
             console.error(
-              `Terminerinnerung ${eventId} konnte nicht verarbeitet werden:`,
+              `Event reminder ${eventId} could not be processed:`,
               error.message
             );
           }
@@ -5771,7 +5771,7 @@ export function createApp() {
         fileName: path.basename(backup.file)
       };
     } catch (error) {
-      console.warn('Die geplante Datenbanksicherung ist fehlgeschlagen:', error.message);
+      console.warn('The scheduled database backup failed:', error.message);
       return { skipped: false, error: error.message };
     }
   };
@@ -5803,7 +5803,7 @@ export function createApp() {
             }
           } catch (error) {
             console.warn(
-              `Nextcloud-Kalender für Familie ${integration.familyId} konnte nicht synchronisiert werden:`,
+              `Nextcloud calendar of family ${integration.familyId} could not be synced:`,
               error.message
             );
           }
@@ -5823,7 +5823,7 @@ export function createApp() {
             );
           } catch (error) {
             console.warn(
-              `Nextcloud-Sicherung für Familie ${integration.familyId} ist fehlgeschlagen:`,
+              `Nextcloud backup of family ${integration.familyId} failed:`,
               error.message
             );
           }
@@ -5881,7 +5881,7 @@ export function createApp() {
         } catch (error) {
           failed += 1;
           console.warn(
-            `Bring!-Liste für Familie ${integration.familyId} konnte nicht synchronisiert werden:`,
+            `Bring! list of family ${integration.familyId} could not be synced:`,
             error.message
           );
         }
@@ -12092,10 +12092,10 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
   const server = app.listen(port, () => {
     if (!IS_PRODUCTION && APP_SECRET.includes('development-secret')) {
       console.warn(
-        'Hinweis: Für Produktion APP_SECRET als sichere Umgebungsvariable setzen.'
+        'Note: for production, set APP_SECRET to a secure value.'
       );
     }
-    console.log(`${PRODUCT_NAME} läuft auf http://localhost:${port}`);
+    console.log(`${PRODUCT_NAME} is running at http://localhost:${port}`);
   });
   let restoreRequested = false;
   app.locals.requestDatabaseRestore = fileName => {
@@ -12111,12 +12111,12 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
             serverStopped: true
           });
           console.log(
-            `Datenbank aus ${path.basename(result.source)} wiederhergestellt. ` +
-            'Der Server wird neu gestartet.'
+            `Database restored from ${path.basename(result.source)}. ` +
+            'The server is restarting.'
           );
         } catch (error) {
           exitCode = 76;
-          console.error('Datenbank-Wiederherstellung fehlgeschlagen:', error);
+          console.error('Database restore failed:', error);
         }
         process.exit(exitCode);
       });
@@ -12157,7 +12157,7 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
   const legacyChatPhotoMigrationTimer = setInterval(() => {
     void app.locals.runLegacyChatPhotoMigration().catch(error => {
       console.warn(
-        'Die regelmäßige Chatfoto-Cloudprüfung ist fehlgeschlagen:',
+        'The regular chat photo cloud check failed:',
         error.message
       );
     });
@@ -12166,7 +12166,7 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
   const dashboardCoverRefreshTimer = setInterval(() => {
     void app.locals.runDashboardCoverRefresh().catch(error => {
       console.warn(
-        'Die regelmäßige Medien-Cover-Prüfung ist fehlgeschlagen:',
+        'The regular media cover check failed:',
         error.message
       );
     });
@@ -12199,7 +12199,7 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
   const initialLegacyChatPhotoMigration = setTimeout(() => {
     void app.locals.runLegacyChatPhotoMigration().catch(error => {
       console.warn(
-        'Vorhandene Chatfotos konnten nicht vollständig in die Cloud verschoben werden:',
+        'Not all existing chat photos could be moved to the cloud:',
         error.message
       );
     });
@@ -12208,7 +12208,7 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
   const initialDashboardCoverRefresh = setTimeout(() => {
     void app.locals.runDashboardCoverRefresh().catch(error => {
       console.warn(
-        'Vorhandene Medien-Widgets konnten nicht vollständig ergänzt werden:',
+        'Not all existing media widgets could be completed:',
         error.message
       );
     });

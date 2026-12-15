@@ -52,6 +52,7 @@ import {
   DEFAULT_FAMILY_AVATAR,
   handleImgError
 } from '../../utils/imageFallback';
+import { mealLabelKey, mealsOnDate } from '../../../shared/mealPlan.js'; // fork
 import RoutineTile, { routinesForToday } from '../../fork/daily/RoutineTile'; // fork
 import UseSoonTile, { useGrocyUseSoon } from '../../fork/daily/UseSoonTile'; // fork
 import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
@@ -70,13 +71,6 @@ const ADULT_WIDGETS = [
   { id: 'cloud', icon: Cloud, color: '#177f7b' },
   { id: 'home-assistant', icon: Home, color: '#2f7c73' }
 ];
-
-// Gespeicherte Schlüssel im Speiseplan (meal.meal) bleiben deutsch –
-// nur die Anzeige wird übersetzt.
-const MEAL_TYPE_LABEL_KEYS = {
-  Mittagessen: 'personal.meals.types.lunch',
-  Abendessen: 'personal.meals.types.dinner'
-};
 
 function localDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -209,11 +203,6 @@ export default function PersonalDashboard() {
         ? t('personal.hero.greeting.evening')
         : t('personal.hero.greeting.day');
   const todayKey = localDateKey(now);
-  // meal.day wird als deutscher Wochentagsname gespeichert –
-  // der Vergleich bleibt deshalb bewusst bei de-DE.
-  const currentDayName = now.toLocaleDateString('de-DE', {
-    weekday: 'long'
-  });
   const belongsToHousehold = item =>
     (item.household || 'familie') === activeHousehold;
 
@@ -272,12 +261,8 @@ export default function PersonalDashboard() {
   );
   const todayMeals = useMemo(
     () =>
-      meals.filter(
-        meal =>
-          meal.day === currentDayName &&
-          belongsToHousehold(meal)
-      ),
-    [activeHousehold, currentDayName, meals]
+      mealsOnDate(meals, todayKey).filter(belongsToHousehold), // fork: this week only
+    [activeHousehold, todayKey, meals]
   );
   const openShopping = useMemo(
     () =>
@@ -503,6 +488,7 @@ export default function PersonalDashboard() {
           <UseSoonTile state={useSoon} today={todayKey} onOpenRecipes={() => setActiveTab('meals')} />
         </DashboardWidget>
 
+        {todayMeals.length > 0 && ( // fork: hidden while nothing is planned
         <DashboardWidget
           widgetId="meals"
           className="card adult-dashboard-widget meals is-clickable"
@@ -516,9 +502,6 @@ export default function PersonalDashboard() {
             title={t('personal.widgets.meals.label')}
             tone="var(--accent)"
           />
-          {todayMeals.length === 0 ? (
-            <EmptyWidget icon="🥣">{t('personal.meals.empty')}</EmptyWidget>
-          ) : (
             <div className="adult-meal-list">
               {todayMeals.map(meal => (
                 <button
@@ -527,17 +510,15 @@ export default function PersonalDashboard() {
                   onClick={() => setActiveTab('meals')}
                 >
                   <span>
-                    {MEAL_TYPE_LABEL_KEYS[meal.meal]
-                      ? t(MEAL_TYPE_LABEL_KEYS[meal.meal])
-                      : meal.meal}
+                    {mealLabelKey(meal.meal) ? t(mealLabelKey(meal.meal)) : meal.meal}
                   </span>
                   <strong>{meal.recipe}</strong>
                   <ArrowRight size={15} />
                 </button>
               ))}
             </div>
-          )}
         </DashboardWidget>
+        )}
 
         <DashboardWidget
           widgetId="shopping"

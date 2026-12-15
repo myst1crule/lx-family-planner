@@ -277,12 +277,12 @@ export function verifyDataManifest(
   try {
     const integrity = readIntegrity(database);
     if (!integrity.ok) {
-      errors.push('Die SQLite-Integritätsprüfung ist fehlgeschlagen.');
+      errors.push('The SQLite integrity check failed.');
     }
     const invalidRecords = invalidFamilyRecords(database);
     if (invalidRecords.length) {
       errors.push(
-        `${invalidRecords.length} gespeicherte Einträge enthalten ungültige Daten.`
+        `${invalidRecords.length} stored entries contain invalid data.`
       );
     }
 
@@ -295,12 +295,12 @@ export function verifyDataManifest(
         expected.columns
       );
       if (!current.exists) {
-        errors.push(`Datentabelle fehlt: ${specification.name}`);
+        errors.push(`Missing data table: ${specification.name}`);
         return;
       }
       if (current.missingColumns?.length) {
         errors.push(
-          `${specification.name}: Spalten fehlen (${current.missingColumns.join(', ')}).`
+          `${specification.name}: missing columns (${current.missingColumns.join(', ')}).`
         );
         return;
       }
@@ -309,7 +309,7 @@ export function verifyDataManifest(
       );
       if (missingKeys.length) {
         errors.push(
-          `${specification.name}: ${missingKeys.length} bestehende Datensätze fehlen.`
+          `${specification.name}: ${missingKeys.length} existing records are missing.`
         );
       }
       const changedKeys = Object.entries(expected.records || {})
@@ -320,12 +320,12 @@ export function verifyDataManifest(
         .map(([key]) => key);
       if (changedKeys.length) {
         errors.push(
-          `${specification.name}: ${changedKeys.length} bestehende Datensätze wurden unerwartet verändert.`
+          `${specification.name}: ${changedKeys.length} existing records changed unexpectedly.`
         );
       }
       if (current.count > expected.count) {
         warnings.push(
-          `${specification.name}: ${current.count - expected.count} neue Datensätze kamen hinzu.`
+          `${specification.name}: ${current.count - expected.count} new records were added.`
         );
       }
     });
@@ -364,11 +364,11 @@ function runCli() {
       'utf8'
     );
     if (!manifest.ok) {
-      console.error('Datenprüfung fehlgeschlagen.');
+      console.error('Data check failed.');
       process.exitCode = 1;
       return;
     }
-    console.log(`Datenmanifest erstellt: ${path.resolve(manifestTarget)}`);
+    console.log(`Data manifest created: ${path.resolve(manifestTarget)}`);
     return;
   }
 
@@ -378,13 +378,13 @@ function runCli() {
     );
     const result = verifyDataManifest(databaseFile, baseline);
     if (!result.ok) {
-      console.error('Datenvergleich fehlgeschlagen:');
+      console.error('Data comparison failed:');
       result.errors.forEach(error => console.error(`- ${error}`));
       process.exitCode = 1;
       return;
     }
-    console.log('Datenvergleich erfolgreich: Alle bestehenden Inhalte und Einstellungen sind vollständig.');
-    result.warnings.forEach(warning => console.log(`Hinweis: ${warning}`));
+    console.log('Data comparison passed: all existing content and settings are complete.');
+    result.warnings.forEach(warning => console.log(`Note: ${warning}`));
     return;
   }
 
@@ -400,7 +400,7 @@ function runCli() {
       manifest.tables[name]?.count || 0
     ])
   );
-  console.log('Datenbank ist konsistent.');
+  console.log('The database is consistent.');
   console.log(JSON.stringify({
     sqliteUserVersion: manifest.sqliteUserVersion,
     resourceTypeCounts: manifest.resourceTypeCounts,

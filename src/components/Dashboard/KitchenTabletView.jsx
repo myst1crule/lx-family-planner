@@ -44,6 +44,7 @@ import OrderedDashboardGrid, {
   DashboardWidget
 } from './OrderedDashboardGrid';
 import HomeAssistantWidget from './HomeAssistantWidget';
+import { mealLabelKey, mealsOnDate } from '../../../shared/mealPlan.js'; // fork
 import RoutineTile, { routinesForToday } from '../../fork/daily/RoutineTile'; // fork
 import UseSoonTile, { useGrocyUseSoon } from '../../fork/daily/UseSoonTile'; // fork
 import { useForkTabletView } from '../../fork/tablet/tabletHooks'; // fork
@@ -139,17 +140,6 @@ const TABLET_WIDGETS = [
 
 // fork: tiles that belong to a section with another name
 const MODULE_BY_WIDGET = { routines: 'family-life', 'use-soon': 'meals' };
-
-// Gespeicherte meal.day-Werte sind deutsche Wochentagsnamen (Datenschlüssel).
-const MEAL_PLAN_DAYS = [
-  'Montag',
-  'Dienstag',
-  'Mittwoch',
-  'Donnerstag',
-  'Freitag',
-  'Samstag',
-  'Sonntag'
-];
 
 function localDateKey(date) {
   const year = date.getFullYear();
@@ -262,7 +252,6 @@ export default function KitchenTabletView() {
   const todayKey = localDateKey(currentTime);
   // Montag-basierter Index verbindet Datenschlüssel und lokalisierte Anzeige.
   const weekdayIndex = (currentTime.getDay() + 6) % 7;
-  const currentDayName = MEAL_PLAN_DAYS[weekdayIndex];
   const displayDayName = getWeekdayNames('long')[weekdayIndex];
   const householdName =
     activeHousehold === 'oma_opa'
@@ -282,12 +271,8 @@ export default function KitchenTabletView() {
   );
   const todayMeals = useMemo(
     () =>
-      meals.filter(
-        meal =>
-          meal.day === currentDayName &&
-          belongsToHousehold(meal)
-      ),
-    [activeHousehold, currentDayName, meals]
+      mealsOnDate(meals, todayKey).filter(belongsToHousehold), // fork: this week only
+    [activeHousehold, todayKey, meals]
   );
   const activeShopping = useMemo(
     () =>
@@ -497,6 +482,7 @@ export default function KitchenTabletView() {
           )}
         </TabletCard>
 
+        {todayMeals.length > 0 && ( // fork: hidden while nothing is planned
         <TabletCard
           widgetId="meals"
           tab="meals"
@@ -506,7 +492,6 @@ export default function KitchenTabletView() {
           tone="meals"
           onOpen={setActiveTab}
         >
-          {todayMeals.length ? (
             <div className="tablet-meal-list">
               {todayMeals.map(meal => (
                 <button
@@ -514,18 +499,13 @@ export default function KitchenTabletView() {
                   key={meal.id}
                   onClick={() => setActiveTab('meals')}
                 >
-                  <small>{meal.meal}</small>
+                  <small>{mealLabelKey(meal.meal) ? t(mealLabelKey(meal.meal)) : meal.meal}</small>
                   <strong>{meal.recipe}</strong>
                 </button>
               ))}
             </div>
-          ) : (
-            <div className="tablet-empty">
-              <UtensilsCrossed size={24} />
-              <span>{t('kitchen.cards.meals.empty')}</span>
-            </div>
-          )}
         </TabletCard>
+        )}
 
         <TabletCard
           widgetId="tasks"

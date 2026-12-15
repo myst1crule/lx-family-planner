@@ -74,7 +74,7 @@ export function registerPublicAccessRoutes(app, {
         payload
       );
     } catch (error) {
-      console.warn('Lokale Rezeptbilder konnten beim Familienumzug nicht vollständig wiederhergestellt werden:', error.message);
+      console.warn('Not all local recipe images could be restored during the family move:', error.message);
     }
     const initialMember =
       result.members.find(isAdultMember) ||
@@ -176,7 +176,7 @@ export function registerPublicAccessRoutes(app, {
       void app.locals.provisionBundledCloudFamily(result.family.id)
         .catch(error => {
           console.warn(
-            `Family Cloud für neue Familie ${result.family.id} konnte nicht eingerichtet werden:`,
+            `Family Cloud for new family ${result.family.id} could not be set up:`,
             error.message
           );
         });

@@ -394,5 +394,13 @@
       "label": "Use soon",
       "description": "Food expiring soon in Grocy, with matching recipes"
     }
+  },
+  "claude": {
+    "title": "Connect Claude",
+    "intro": "Lets Claude look up and add appointments, chores, shopping items and meals, and notify the family. It cannot delete anything.",
+    "needsHttps": "Claude connects from the internet, so this address must be reachable at a public https:// address. docs/FORK.md shows how to open only this one path.",
+    "stepToken": "Create an API token above, with “read only” or “read & write” access.",
+    "stepConnector": "In Claude, add a custom connector with the public address.",
+    "stepHeader": "Under request headers, enter: Authorization: Bearer lxf_…"
   }
 }

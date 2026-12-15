@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFamily } from '../context/FamilyContext';
+import ClaudeConnector from './ClaudeConnector';
 import { EventPicker } from './ForkPickers';
 import {
   actingMembers,
@@ -519,6 +520,7 @@ export default function AutomationPanel() {
     <div className="fork-tab-body">
       <ApiTokens />
       <NotifyHelp />
+      <ClaudeConnector />
       <Webhooks />
     </div>
   );

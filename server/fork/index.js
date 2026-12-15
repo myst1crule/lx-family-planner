@@ -11,6 +11,7 @@ import {
   createHomeAssistantBridge,
   registerHomeAssistantBridgeRoutes
 } from './homeAssistantBridge.js';
+import { registerMcpRoutes } from './mcp.js';
 import { forkMessage } from './messages.js';
 import { createTabletService } from './tablet.js';
 import { createGrocySync, registerGrocyRoutes } from './grocy.js';
@@ -98,6 +99,7 @@ export function createForkIntegrations({
     tablet.registerRoutes(app, deps);
     registerHomeAssistantTodoRoutes(app, { ...deps, haTodo });
     registerGrocyRoutes(app, { ...deps, grocy });
+    registerMcpRoutes(app, { appVersion });
 
     app.get('/api/fork/v1/summary', requireAuth, (req, res) => {
       const { resources } = getBootstrap(req.session.familyId);

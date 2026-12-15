@@ -394,5 +394,13 @@
       "label": "À utiliser bientôt",
       "description": "Ce qui expire bientôt dans Grocy, avec des recettes"
     }
+  },
+  "claude": {
+    "title": "Connecter Claude",
+    "intro": "Permet à Claude de consulter et d’ajouter des événements, des tâches, des courses et des repas, et de prévenir la famille. Il ne peut rien supprimer.",
+    "needsHttps": "Claude se connecte depuis Internet : cette adresse doit être accessible via une adresse publique https://. docs/FORK.md explique comment n’ouvrir que ce chemin.",
+    "stepToken": "Créez ci-dessus un jeton d’API, en lecture seule ou en lecture et écriture.",
+    "stepConnector": "Dans Claude, ajoutez un connecteur personnalisé avec l’adresse publique.",
+    "stepHeader": "Dans les en-têtes de requête, saisissez : Authorization: Bearer lxf_…"
   }
 }

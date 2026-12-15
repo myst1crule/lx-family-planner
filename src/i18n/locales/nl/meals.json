@@ -16,6 +16,7 @@
       "current": "Deze week"
     },
     "mealTypes": {
+      "breakfast": "Ontbijt",
       "lunch": "Lunch",
       "dinner": "Diner"
     },

@@ -12,6 +12,7 @@ adds integrations, shopping-list sync and a tablet mode that stays on. Set them 
 | Shopping lists: Grocy | both | The LX shopping list syncs with a Grocy shopping list. Items that match a Grocy product are added as that product. |
 | Todoist | both | Chores and the shopping list sync with Todoist projects. Ticking a task off in Todoist ticks it off in LX, including stars and approval. |
 | Google Calendar | both | Google calendars show in LX (read-only). LX appointments are copied to one Google calendar, and edits made there come back. |
+| Claude (and Claude Duet) | both | LX is a custom connector: Claude can look up and add appointments, chores, shopping items and meals, and notify the family. |
 | Tablet mode | – | A device stays in tablet mode in every section until someone leaves it on purpose. Each tablet chooses what may be changed on it. |
 
 Everything else works as it does upstream. Secrets (tokens, OAuth refresh tokens,
@@ -76,7 +77,7 @@ All optional, in `.env`:
 | `WEBHOOK_ALLOW_PRIVATE_HOSTS` | `true` | Allows webhooks to home-network addresses. Set `false` to allow only public targets. Loopback and link-local addresses are always blocked. |
 | `HA_TODO_SYNC_INTERVAL_SECONDS` | `30` | How often LX checks the Home Assistant to-do list. Changes in LX are sent after about 3 seconds. |
 | `GROCY_SYNC_INTERVAL_SECONDS` | `60` | How often LX checks Grocy. Changes in LX are sent after about 3 seconds. |
-| `APP_LANGUAGE` | `de` | Language of server-side text: push and Gotify/ntfy notifications, background sync messages, names of the projects created in Todoist. Set `en` for English. The app itself follows each device's language. |
+| `APP_LANGUAGE` | `de` | Language of server-side text: push and Gotify/ntfy notifications, background sync messages, the error details at the end of some log lines, names of the projects created in Todoist. Set `en` for English. The app itself follows each device's language. |
 
 ---
 
@@ -157,6 +158,66 @@ rest_command:
 
 Call them from an automation, for example
 `action: rest_command.lx_notify` with `data: {title: "Door", message: "The front door is open"}`.
+
+---
+
+## Claude and Claude Duet
+
+LX speaks MCP, the protocol behind Claude's custom connectors, at
+`/api/fork/mcp`. The same address works for other MCP clients.
+
+| Tools | Token |
+| --- | --- |
+| `get_overview`, `list_events`, `list_tasks`, `list_meals` | read or write |
+| `add_event`, `add_task`, `complete_task`, `add_shopping_items`, `plan_meal`, `notify_family` | write |
+
+Each tool uses LX's normal routes as the token's profile. A child's chore that
+Claude checks off still waits for a parent. Nothing can be deleted. LX cannot
+wake Claude up: Claude asks LX when it wants to know something. Whatever Claude
+reads (names, appointments, notes in appointments) is sent to Anthropic.
+
+**1. Give Claude a way in.** Claude connects from Anthropic's servers, so a
+home-network address is not enough: it needs `https://` on port 443. Open only
+this one path, not the whole app.
+
+*Tailscale Funnel* (no domain needed), on the server that runs LX:
+
+```bash
+sudo tailscale funnel --bg --set-path=/api/fork/mcp http://127.0.0.1:3001/api/fork/mcp
+```
+
+*Cloudflare Tunnel* (with your own domain), in the tunnel's `config.yml`:
+
+```yaml
+ingress:
+  - hostname: lx.example.com
+    path: ^/api/fork/mcp$
+    service: http://127.0.0.1:3001
+  - service: http_status:404
+```
+
+Check both from outside your network. The first command must print `401` (LX
+answers and asks for a token), the second `404`:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<address>/api/fork/mcp
+curl -s -o /dev/null -w '%{http_code}\n' https://<address>/api/health
+```
+
+**2. Create a token** in **API & webhooks**. Start with *read only* if you want
+to try it first. Delete the token to cut Claude off.
+
+**3. Add the connector** in Claude's connector settings: custom connector,
+address `https://<address>/api/fork/mcp`, and under request headers
+`Authorization` with the value `Bearer lxf_…`. Authentication cannot be changed
+afterwards; remove and add the connector again to use another token.
+
+Claude Code can use it inside the home network:
+
+```bash
+claude mcp add --transport http lx-family http://192.168.178.50:3001/api/fork/mcp \
+  --header "Authorization: Bearer lxf_..."
+```
 
 ---
 
@@ -490,8 +551,10 @@ files contain only small hooks, so merge conflicts, if any, are in these spots:
 | `src/App.jsx` | `<ForkTabletShell />`, `<TabletPeopleNote />` and the tablet class on the app container |
 | `src/components/Header.jsx` | the tablet button uses `useForkTabletHeader()` |
 | `src/components/Dashboard/KitchenTabletView.jsx` | quick actions and task ticking follow the tablet's options |
+| Meal planner, dashboards, `NotificationCenter.jsx` | breakfast, planned meals only, this week only (`shared/mealPlan.js`) |
 | `src/context/FamilyContext.jsx` | `useForkTabletGuards(value)` around the context value |
 | Task and shopping views | category labels in the device's language (`src/fork/categoryLabels.js`) |
+| Log lines in `server/` and `server.js`, `scripts/docker-entrypoint.sh` | in English instead of German |
 | `server/database.js` | change events from record writes (`emitRecordChange`, `emitNotificationCreated`, transaction hooks) |
 | `src/components/Admin/ParentAdmin.jsx` | import and `<ForkIntegrations />` |
 | `src/i18n/resources.js` | the `fork` namespace |

@@ -22,7 +22,7 @@ export function backupDirectoryPath() {
 function normalizedKeepCount(value) {
   const keep = Number(value);
   if (!Number.isInteger(keep) || keep < 1) {
-    throw new Error('Mindestens eine Sicherung muss erhalten bleiben.');
+    throw new Error('At least one backup must be kept.');
   }
   return keep;
 }
@@ -31,7 +31,7 @@ function safeBackupEntryPath(backupDirectory, fileName) {
   const directory = path.resolve(backupDirectory);
   const candidate = path.resolve(directory, fileName);
   if (path.dirname(candidate) !== directory) {
-    throw new Error('Ungültiger Sicherungsdateiname.');
+    throw new Error('Invalid backup file name.');
   }
   return candidate;
 }
@@ -148,7 +148,7 @@ export function createDatabaseBackup({
   );
   if (!manifest.ok) {
     throw new Error(
-      'Die Sicherung wurde erstellt, hat die Integritätsprüfung aber nicht bestanden.'
+      'The backup was created but failed the integrity check.'
     );
   }
   const retention = pruneDatabaseBackups({
@@ -171,16 +171,16 @@ function resolveRestoreSource(backupDirectory, backupFile) {
       )
     : backupEntries(directory)[0]?.file;
   if (!candidate) {
-    throw new Error('Es wurde keine Datenbanksicherung gefunden.');
+    throw new Error('No database backup was found.');
   }
   if (
     path.dirname(candidate) !== directory ||
     !BACKUP_FILE_NAME.test(path.basename(candidate))
   ) {
-    throw new Error('Die Sicherung muss eine LX-Sicherung aus dem Backup-Ordner sein.');
+    throw new Error('The backup must be an LX backup from the backup folder.');
   }
   if (!fs.existsSync(candidate)) {
-    throw new Error('Die ausgewählte Datenbanksicherung wurde nicht gefunden.');
+    throw new Error('The selected database backup was not found.');
   }
   return candidate;
 }
@@ -188,13 +188,13 @@ function resolveRestoreSource(backupDirectory, backupFile) {
 function verifiedBackupManifest(backupFile) {
   const manifestFile = `${backupFile}.manifest.json`;
   if (!fs.existsSync(manifestFile)) {
-    throw new Error('Das Prüfmanifest der ausgewählten Sicherung fehlt.');
+    throw new Error('The check manifest of the selected backup is missing.');
   }
   let expected;
   try {
     expected = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
   } catch {
-    throw new Error('Das Prüfmanifest der ausgewählten Sicherung ist ungültig.');
+    throw new Error('The check manifest of the selected backup is invalid.');
   }
   const actual = createDataManifest(backupFile, { includeFileHash: true });
   if (
@@ -206,7 +206,7 @@ function verifiedBackupManifest(backupFile) {
     Number(expected.databaseBytes) !== actual.databaseBytes
   ) {
     throw new Error(
-      'Die ausgewählte Sicherung ist beschädigt oder passt nicht zu ihrem Prüfmanifest.'
+      'The selected backup is damaged or does not match its check manifest.'
     );
   }
   return { manifestFile, manifest: actual };
@@ -225,7 +225,7 @@ export function restoreDatabaseBackup({
 } = {}) {
   if (!serverStopped) {
     throw new Error(
-      'Der Server muss vor der Wiederherstellung angehalten und dies ausdrücklich bestätigt werden.'
+      'The server must be stopped before restoring, and this must be confirmed explicitly.'
     );
   }
 
@@ -253,7 +253,7 @@ export function restoreDatabaseBackup({
     fs.copyFileSync(source, temporaryTarget, fs.constants.COPYFILE_EXCL);
     const copied = createDataManifest(temporaryTarget, { includeFileHash: true });
     if (!copied.ok || copied.databaseSha256 !== manifest.databaseSha256) {
-      throw new Error('Die vorbereitete Wiederherstellung hat die Prüfung nicht bestanden.');
+      throw new Error('The prepared restore failed its check.');
     }
 
     targetChanged = true;
@@ -264,7 +264,7 @@ export function restoreDatabaseBackup({
 
     const restored = createDataManifest(target, { includeFileHash: true });
     if (!restored.ok || restored.databaseSha256 !== manifest.databaseSha256) {
-      throw new Error('Die wiederhergestellte Datenbank ist nicht identisch mit der Sicherung.');
+      throw new Error('The restored database is not identical to the backup.');
     }
     return {
       file: target,

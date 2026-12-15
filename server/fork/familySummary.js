@@ -2,18 +2,9 @@
 // Assistant sensors and by GET /api/fork/v1/summary.
 import { expandCalendarEventSeries } from '../../shared/calendarRecurrence.js';
 import { eventAudienceIds } from '../../shared/calendarAudience.js';
+import { mealsOnDate } from '../../shared/mealPlan.js';
 import { routineAppliesOn, routineProgress } from '../../shared/routineSchedule.js';
 import { taskIsVisibleOnDate } from '../../shared/taskVisibility.js';
-
-const MEAL_DAYS = [
-  'Montag',
-  'Dienstag',
-  'Mittwoch',
-  'Donnerstag',
-  'Freitag',
-  'Samstag',
-  'Sonntag'
-];
 
 export function familyTimeZone() {
   return process.env.TZ || 'Europe/Berlin';
@@ -195,11 +186,7 @@ export function buildFamilySummary({
       }
     : null;
 
-  const weekdayIndex = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
-  const weekStart = addDays(today, -weekdayIndex);
-  const meals = (resources.meals || [])
-    .filter(meal => meal.day === MEAL_DAYS[weekdayIndex])
-    .filter(meal => !meal.weekStart || meal.weekStart === weekStart)
+  const meals = mealsOnDate(resources.meals, today)
     .filter(meal => (meal.household || 'familie') === 'familie')
     .map(meal => ({ meal: meal.meal || '', recipe: meal.recipe || '' }));
 

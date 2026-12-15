@@ -394,5 +394,13 @@
       "label": "Da usare presto",
       "description": "Ciò che scade presto in Grocy, con ricette"
     }
+  },
+  "claude": {
+    "title": "Collega Claude",
+    "intro": "Permette a Claude di consultare e aggiungere eventi, attività, spesa e pasti e di avvisare la famiglia. Non può eliminare nulla.",
+    "needsHttps": "Claude si collega da Internet, quindi questo indirizzo deve essere raggiungibile tramite un indirizzo pubblico https://. docs/FORK.md spiega come aprire solo questo percorso.",
+    "stepToken": "Crea qui sopra un token API, di sola lettura o di lettura e scrittura.",
+    "stepConnector": "In Claude, aggiungi un connettore personalizzato con l’indirizzo pubblico.",
+    "stepHeader": "Nelle intestazioni della richiesta, inserisci: Authorization: Bearer lxf_…"
   }
 }

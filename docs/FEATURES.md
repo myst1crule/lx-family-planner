@@ -40,7 +40,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 
 ## Meals and recipes
 
-- Weekly meal plan with ingredients handed to the shopping list
+- Weekly meal plan for breakfast, lunch and dinner, with ingredients handed to the shopping list
 - Recipe book with editor and cooking mode
 - Import from recipe sites, Pinterest, Facebook Reels, Tandoor and My Recipe Box
 - Share a recipe to LX from Android
@@ -83,6 +83,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 - Home Assistant tiles with live state and controls, shared per profile
 - LX data as `sensor.lx_family_*` entities, plus `lx_family_event` (**fork**)
 - API tokens, signed webhooks and a notify endpoint (**fork**)
+- Custom connector for Claude and Claude Duet: look up and add appointments, chores, shopping and meals (**fork**)
 
 ## Files
 
