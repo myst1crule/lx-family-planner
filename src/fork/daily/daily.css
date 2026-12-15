@@ -1,0 +1,112 @@
+/* Fork: routine planning and the two daily tiles (routines, use soon). Only
+   theme tokens, so every theme applies. */
+.routine-schedule { display: grid; gap: 10px; }
+.routine-card .routine-schedule { margin-top: 13px; }
+.routine-weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
+.routine-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+
+.routine-weekdays button,
+.routine-dates button {
+  min-height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.routine-weekdays button { min-width: 42px; padding: 7px 8px; }
+.routine-dates button { display: grid; place-items: center; padding: 5px 0; }
+.routine-dates small { font-size: .62rem; }
+.routine-dates strong { font-size: .9rem; }
+.routine-weekdays button.active,
+.routine-dates button.active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--bg-card));
+  color: var(--text-main);
+}
+
+.routine-plan summary,
+.routine-reminder > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-main);
+  font-size: .76rem;
+  font-weight: 800;
+}
+.routine-plan summary { cursor: pointer; }
+.routine-plan p { margin: 6px 0 8px; color: var(--text-muted); font-size: .72rem; }
+.routine-schedule .routine-reminder { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.routine-schedule .routine-reminder input {
+  width: auto;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--field-bg, var(--bg-card));
+  color: var(--text-main);
+}
+
+.daily-empty { margin: 0; padding: 14px 4px; color: var(--text-muted); font-size: .8rem; }
+
+.routine-tile { display: grid; gap: 12px; }
+.routine-tile header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.routine-tile header strong { font-size: .84rem; }
+.routine-tile header small { flex: 0 0 auto; color: var(--text-muted); font-size: .7rem; }
+.routine-tile section > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.routine-tile section.is-complete { opacity: .6; }
+.routine-tile button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: .78rem;
+  text-align: left;
+  cursor: pointer;
+}
+.routine-tile button i {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+}
+.routine-tile button.done { color: var(--text-muted); text-decoration: line-through; }
+.routine-tile button.done i { border-color: var(--success); background: var(--success); color: #fff; }
+
+.use-soon-tile { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.use-soon-tile li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  font-size: .8rem;
+}
+.use-soon-tile li > span { flex: 1 1 auto; }
+.use-soon-tile time { color: var(--text-muted); font-size: .72rem; font-weight: 800; }
+.use-soon-tile li.is-overdue time { color: var(--danger); }
+.use-soon-tile button {
+  flex: 1 1 100%;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: .74rem;
+  text-align: left;
+  cursor: pointer;
+}
+.use-soon-tile .use-soon-more { background: none; color: var(--text-muted); }

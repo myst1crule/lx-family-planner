@@ -25,7 +25,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 ## Tasks and rewards
 
 - Personal and shared tasks, optional emoji, stars (zero is allowed)
-- Daily, weekday, weekly and monthly repeats; automatic rotation between people
+- Daily, weekday, weekly, monthly, quarterly, yearly and custom repeats; automatic rotation between people
 - Children report a task as done, an adult approves it, then stars are credited
 - Reward shop
 - Two-way Todoist sync (**fork**)
@@ -35,7 +35,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 - Shopping list with a product catalogue and item icons
 - Bring! connection
 - Two-way Todoist sync (**fork**)
-- Two-way Grocy sync (**fork**)
+- Two-way Grocy sync, and a "Use soon" tile with matching recipes (**fork**)
 - Two-way sync with any Home Assistant to-do list, including Google Keep through the Google Keep Sync add-on (**fork**)
 
 ## Meals and recipes
@@ -47,7 +47,7 @@ Setup of the fork integrations: [FORK.md](FORK.md).
 
 ## Family life
 
-- Routines for children and adults (**adults: fork**), morning, afternoon or evening, on chosen weekdays (**fork**), with streaks
+- Routines for children and adults (**adults: fork**), morning, afternoon or evening, on chosen weekdays or single dates, with reminders (**fork**) and streaks
 - Weekly review, badges, encouragement notes, team missions
 - Pocket money, savings goals, stars-to-money conversion
 - School timetable, homework, exams, school-bag checklist

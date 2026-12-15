@@ -4,8 +4,13 @@ export const TASK_REPEAT_RULES = new Set([
   'weekdays',
   'weekly',
   'monthly',
+  'quarterly',
+  'yearly',
   'custom'
 ]);
+
+// Rules that are a fixed number of months.
+const MONTHS_BY_RULE = { monthly: 1, quarterly: 3, yearly: 12 };
 
 export const TASK_REPEAT_UNITS = new Set(['days', 'weeks', 'months']);
 
@@ -90,7 +95,9 @@ export function nextTaskDueDate(
     return formatUtcDate(targetMonthStart);
   }
 
-  const targetMonthStart = new Date(Date.UTC(year, month, 1));
+  const targetMonthStart = new Date(
+    Date.UTC(year, month - 1 + MONTHS_BY_RULE[normalizedRule], 1)
+  );
   const lastTargetDay = new Date(
     Date.UTC(
       targetMonthStart.getUTCFullYear(),

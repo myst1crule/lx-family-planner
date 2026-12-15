@@ -13,12 +13,13 @@ import { forkMessage } from './messages.js';
 
 export const TABLET_PROVIDER = 'fork-tablet';
 
-// The first two match upstream's wall display; adding to the shopping list is
-// new and stays off until a parent turns it on.
+// The first two match upstream's wall display; the others are new and stay off
+// until a parent turns them on.
 export const DEFAULT_WALL_PERMISSIONS = Object.freeze({
   checkTasks: true,
   checkShopping: true,
-  addShopping: false
+  addShopping: false,
+  showRoutines: false
 });
 
 const ADULT_ROLES = new Set(['adult', 'senior']);
@@ -85,6 +86,10 @@ export function wallTabletDecision({ method, path, body }, permissions) {
   // but then refuses the request.
   if (verb === 'POST' && /^\/api\/tasks\/[^/]+\/complete-as$/.test(route)) {
     return Boolean(permissions.checkTasks);
+  }
+
+  if (verb === 'POST' && /^\/api\/routines\/[^/]+\/toggle$/.test(route)) {
+    return Boolean(permissions.showRoutines && permissions.checkTasks);
   }
 
   if (verb === 'PATCH' && /^\/api\/resources\/shoppingItems\/[^/]+$/.test(route)) {

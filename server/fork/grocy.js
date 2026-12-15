@@ -4,13 +4,36 @@
 // Free-text items (Grocy's "note") and product items both sync. When LX adds
 // an item whose name matches a Grocy product, it is added as that product, so
 // Grocy's "purchased → add to stock" keeps working.
-import { deleteIntegration, getIntegration, saveIntegration } from '../database.js';
+import { deleteIntegration, getIntegration, listRecords, saveIntegration } from '../database.js';
 import { forkError } from './messages.js';
 import { assertWebhookTarget, jsonRequest, normalizeHttpUrl, RemoteApiError } from './net.js';
 import { cleanQuantity, itemLabel, normalizedName, parseItemLabel } from './shoppingMirror.js';
+import { recipesUsing } from './recipeMatch.js';
 import { createShoppingMirrorService } from './shoppingMirrorService.js';
 
 export const GROCY_PROVIDER = 'fork-grocy';
+const USE_SOON_DAYS = 5;
+const USE_SOON_CACHE_MS = 10 * 60_000;
+// Grocy's date for "never expires".
+const NEVER_EXPIRES = '2999-12-31';
+
+/** Grocy's /stock/volatile answer as one list, the most urgent first. */
+export function useSoonItems(volatile) {
+  const byProduct = new Map();
+  for (const key of ['expired_products', 'overdue_products', 'due_products', 'expiring_products']) {
+    for (const entry of Array.isArray(volatile?.[key]) ? volatile[key] : []) {
+      const id = String(entry.product_id || entry.product?.id || '');
+      const date = String(entry.best_before_date || '').slice(0, 10);
+      const name = String(entry.product?.name || '').trim();
+      if (!id || !name || byProduct.has(id)) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date >= NEVER_EXPIRES) continue;
+      byProduct.set(id, { id, name, date, amount: formatAmount(entry.amount) });
+    }
+  }
+  return [...byProduct.values()].sort(
+    (left, right) => left.date.localeCompare(right.date) || left.name.localeCompare(right.name)
+  );
+}
 
 /** "2", "2x", "2,5" -> 2 / 2 / 2.5 ; anything else -> null */
 export function plainAmount(quantity) {
@@ -54,6 +77,7 @@ export function createGrocyClient({ baseUrl, apiKey }, fetchImpl) {
       ((await call('/objects/shopping_list')) || []).filter(
         item => Number(item.shopping_list_id || 1) === Number(listId)
       ),
+    volatile: days => call(`/stock/volatile?due_soon_days=${days}`),
     add: body => call('/objects/shopping_list', { method: 'POST', body }),
     update: (id, body) => call(`/objects/shopping_list/${encodeURIComponent(id)}`, { method: 'PUT', body }),
     remove: id => call(`/objects/shopping_list/${encodeURIComponent(id)}`, { method: 'DELETE' })
@@ -276,7 +300,35 @@ export function createGrocySync({ encryptJson, decryptJson, publishFamilyChange,
     }
   }
 
+  // What should be eaten soon, for the dashboards. Cached, because every device
+  // of the family asks for it.
+  const useSoonCache = new Map();
+
+  async function useSoon(familyId, now = Date.now()) {
+    const entry = service.integration(familyId);
+    if (!entry) return { connected: false, items: [] };
+    let cached = useSoonCache.get(familyId);
+    if (!cached || cached.baseUrl !== entry.config.baseUrl || now - cached.at > USE_SOON_CACHE_MS) {
+      try {
+        cached = {
+          at: now,
+          baseUrl: entry.config.baseUrl,
+          items: useSoonItems(await clientFor(entry).volatile(USE_SOON_DAYS))
+        };
+      } catch (error) {
+        throw grocyFailure(error);
+      }
+      useSoonCache.set(familyId, cached);
+    }
+    const recipes = listRecords(familyId, 'savedRecipes');
+    return {
+      connected: true,
+      items: cached.items.map(item => ({ ...item, recipes: recipesUsing(item.name, recipes) }))
+    };
+  }
+
   function disconnect(familyId) {
+    useSoonCache.delete(familyId);
     deleteIntegration(familyId, GROCY_PROVIDER);
     service.forget(familyId);
     return status(familyId);
@@ -289,6 +341,7 @@ export function createGrocySync({ encryptJson, decryptJson, publishFamilyChange,
     configure,
     disconnect,
     syncFamily,
+    useSoon,
     handleRecordChange: service.handleRecordChange,
     sweep: service.sweep,
     stop: service.stop
@@ -309,6 +362,13 @@ export function registerGrocyRoutes(app, { requireAuth, requireAdult, grocy }) {
   };
   app.get('/api/fork/grocy', requireAuth, requireAdult, (req, res) => {
     res.json({ success: true, grocy: grocy.status(req.session.familyId) });
+  });
+  app.get('/api/fork/grocy/use-soon', requireAuth, async (req, res) => {
+    try {
+      res.json({ success: true, ...(await grocy.useSoon(req.session.familyId)) });
+    } catch (error) {
+      res.status(error.statusCode || 502).json({ success: false, connected: true, error: error.message });
+    }
   });
   app.post('/api/fork/grocy/connect', requireAuth, requireAdult, handle(async (req, res) => {
     const result = await grocy.connect(req.session.familyId, req.body || {});

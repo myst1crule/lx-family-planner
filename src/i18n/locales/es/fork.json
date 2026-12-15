@@ -45,6 +45,7 @@
       "waste_pickup": "Waste pickups",
       "school_item": "School",
       "poll": "Polls",
+      "routine": "Rutinas",
       "notification": "Notifications"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Check off tasks",
       "checkShopping": "Tick off shopping items",
       "addShopping": "Add to the shopping list",
-      "addEvents": "Add events"
+      "addEvents": "Add events",
+      "showRoutines": "Mostrar las rutinas de la familia"
     },
     "addShopping": {
       "title": "Add to the shopping list",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
         "checkShopping": "Tick items off while shopping or unpacking.",
-        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles.",
+        "showRoutines": "Muestra las rutinas de hoy de todos, también de los adultos. Se pueden marcar si se permite marcar tareas."
       },
       "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
       "deviceTitle": "This device",
@@ -356,6 +359,31 @@
       "list": "Grocy shopping list",
       "linkProducts": "Add items as Grocy products when the name matches",
       "saved": "Syncing with “{{name}}”."
+    }
+  },
+  "routines": {
+    "weekdays": "Se aplica estos días",
+    "plan": "Planificar las próximas dos semanas",
+    "planHint": "Toca una fecha para activar o desactivar la rutina solo ese día.",
+    "planOnlyHint": "Sin días fijos: la rutina solo se aplica en las fechas que toques aquí.",
+    "reminder": "Recordar si no está hecha a las",
+    "noneToday": "Hoy no hay rutinas.",
+    "tile": {
+      "label": "Rutinas de hoy",
+      "description": "Tus rutinas de hoy para marcar",
+      "tabletDescription": "Las rutinas de la familia para hoy",
+      "action": "Todas las rutinas"
+    }
+  },
+  "useSoon": {
+    "empty": "Nada caduca en los próximos días.",
+    "today": "Usar hoy",
+    "until": "Antes del {{date}}",
+    "overdue": "Caducado desde {{date}}",
+    "more": "y {{number}} más",
+    "tile": {
+      "label": "Usar pronto",
+      "description": "Lo que caduca pronto en Grocy, con recetas"
     }
   }
 }

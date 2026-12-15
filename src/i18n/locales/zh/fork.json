@@ -45,6 +45,7 @@
       "waste_pickup": "Waste pickups",
       "school_item": "School",
       "poll": "Polls",
+      "routine": "例行事项",
       "notification": "Notifications"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Check off tasks",
       "checkShopping": "Tick off shopping items",
       "addShopping": "Add to the shopping list",
-      "addEvents": "Add events"
+      "addEvents": "Add events",
+      "showRoutines": "显示全家的例行事项"
     },
     "addShopping": {
       "title": "Add to the shopping list",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
         "checkShopping": "Tick items off while shopping or unpacking.",
-        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles.",
+        "showRoutines": "显示所有人今天的例行事项，包括成人。允许勾选任务时即可勾选步骤。"
       },
       "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
       "deviceTitle": "This device",
@@ -356,6 +359,31 @@
       "list": "Grocy shopping list",
       "linkProducts": "Add items as Grocy products when the name matches",
       "saved": "Syncing with “{{name}}”."
+    }
+  },
+  "routines": {
+    "weekdays": "适用日期",
+    "plan": "规划未来两周",
+    "planHint": "点按某个日期，仅在当天开启或关闭此例行事项。",
+    "planOnlyHint": "没有固定的星期：例行事项仅适用于你在此点选的日期。",
+    "reminder": "未完成时提醒",
+    "noneToday": "今天没有例行事项。",
+    "tile": {
+      "label": "今日例行事项",
+      "description": "你今天的例行事项，可直接勾选",
+      "tabletDescription": "全家今天的例行事项",
+      "action": "全部例行事项"
+    }
+  },
+  "useSoon": {
+    "empty": "未来几天没有食品到期。",
+    "today": "今天用完",
+    "until": "{{date}} 前",
+    "overdue": "已于 {{date}} 过期",
+    "more": "还有 {{number}} 项",
+    "tile": {
+      "label": "尽快食用",
+      "description": "Grocy 中即将到期的食品及相关食谱"
     }
   }
 }

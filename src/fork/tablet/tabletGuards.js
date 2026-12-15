@@ -12,7 +12,7 @@ import {
 
 // permission -> the context actions it switches off
 const GUARDED_ACTIONS = {
-  checkTasks: ['toggleTask', 'completeTaskAs'],
+  checkTasks: ['toggleTask', 'completeTaskAs', 'toggleRoutineStep'],
   checkShopping: ['toggleShoppingInCart'],
   addShopping: ['addShoppingItem', 'toggleShoppingSelected', 'addMealIngredientsToShopping'],
   addEvents: ['addEvent']

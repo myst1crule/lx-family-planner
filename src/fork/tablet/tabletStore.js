@@ -30,7 +30,8 @@ export const DEFAULT_TABLET_SETTINGS = Object.freeze({
 const DEFAULT_WALL = Object.freeze({
   checkTasks: true,
   checkShopping: true,
-  addShopping: false
+  addShopping: false,
+  showRoutines: false
 });
 
 function normalize(raw) {

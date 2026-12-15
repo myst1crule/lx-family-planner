@@ -19,7 +19,14 @@ import { previewCalendarImport } from '../shared/icsImport.js';
 import { archiveCalendarImport } from './database.js';
 import { eventAudienceIds } from '../shared/calendarAudience.js';
 import { parseCustomThemeCss } from '../shared/customThemeCss.js';
-import { normalizeRoutineWeekdays } from '../shared/routineSchedule.js';
+import {
+  normalizeRoutineDates,
+  normalizeRoutineWeekdays,
+  routineAppliesOn,
+  routineDateKey,
+  routineProgress
+} from '../shared/routineSchedule.js';
+import { wallPermissions } from './fork/tablet.js'; // fork
 import {
   nextBirthdayEvent,
   normalizeBirthDate
@@ -1929,6 +1936,41 @@ function queueNotificationChannels(
     queueGotifyNotification(familyId, eventKey, gotifyPayload);
   }
   return notifications;
+}
+
+// Reminds the owner of a routine at its reminder time, on days it applies and
+// only while steps are still open.
+function routineReminderCandidates(familyId, routines, today) {
+  return (routines || [])
+    .filter(routine =>
+      routine.active !== false &&
+      routine.reminderTime &&
+      routineAppliesOn(routine, today) &&
+      !routineProgress(routine, today).complete
+    )
+    .map(routine => {
+      const owner = getMember(familyId, routine.memberId);
+      const { done, total } = routineProgress(routine, today);
+      return owner && {
+        event: { date: today, time: routine.reminderTime, reminders: [0] },
+        eventId: `routine-${routine.id}`,
+        recipientMemberIds: [owner.id],
+        notificationCopy: () => ({
+          title: `${routine.icon || '⏰'} ${routine.title}`,
+          body: translate('push.routineReminderBody', {
+            name: owner.name,
+            open: total - done,
+            total
+          }),
+          privateTitle: translate('push.routineReminderPrivateTitle'),
+          privateBody: translate('push.routineReminderPrivateBody')
+        }),
+        url: '/?view=family-life',
+        tagPrefix: 'routine-reminder',
+        publishReason: 'routine-reminder'
+      };
+    })
+    .filter(Boolean);
 }
 
 function eventReminderRecipientMemberIds(familyId, event) {
@@ -4245,6 +4287,11 @@ function visibleFamilyChatGuests(familyId, member) {
   });
 }
 
+// fork: parents can let the wall display show everybody's routines.
+function wallShowsRoutines(familyId, member) {
+  return isWallDisplayMember(member) && wallPermissions(familyId).showRoutines;
+}
+
 function bootstrapForSession(session) {
   const bootstrap = getBootstrap(session.familyId);
   const member = session.memberId
@@ -4282,6 +4329,7 @@ function bootstrapForSession(session) {
     );
     bootstrap.resources.familyContacts = [];
     for (const type of PROFILE_SCOPED_FAMILY_LIFE_TYPES) {
+      if (type === 'dailyRoutines' && wallShowsRoutines(session.familyId, member)) continue; // fork
       bootstrap.resources[type] = member.role === 'pet'
         ? []
         : (bootstrap.resources[type] || []).filter(
@@ -4699,6 +4747,8 @@ function sanitizeFamilyLifeRecord(req, type, value, existing = null) {
         ? input.timeOfDay
         : 'morning',
       weekdays: normalizeRoutineWeekdays(input.weekdays),
+      dateOverrides: normalizeRoutineDates(input.dateOverrides),
+      reminderTime: cleanTime(input.reminderTime),
       steps,
       completions:
         existing?.completions &&
@@ -5628,7 +5678,12 @@ export function createApp() {
               url: '/?view=calendar',
               tagPrefix: 'birthday-reminder',
               publishReason: 'birthday-reminder'
-            }))
+            })),
+          ...routineReminderCandidates(
+            family.id,
+            resources.dailyRoutines,
+            routineDateKey(new Date(now))
+          )
         ];
         for (const candidate of reminderCandidates) {
           const {
@@ -8382,7 +8437,11 @@ export function createApp() {
     }
     if (PROFILE_SCOPED_FAMILY_LIFE_TYPES.has(req.params.type)) {
       const member = activeMember;
-      if (member && !isAdultMember(member)) {
+      if (
+        member &&
+        !isAdultMember(member) &&
+        !(req.params.type === 'dailyRoutines' && wallShowsRoutines(req.session.familyId, member)) // fork
+      ) {
         records = member.role === 'pet'
           ? []
           : records.filter(record => record.memberId === member.id);
@@ -8910,7 +8969,9 @@ export function createApp() {
       ? getMember(req.session.familyId, req.session.memberId)
       : null;
     const isAdult = isAdultMember(member);
-    if (!member || (!isAdult && routine.memberId !== member.id)) {
+    // fork: protectWallDisplay has already checked what the wall display may do.
+    const isWall = isWallDisplayMember(member);
+    if (!member || (!isAdult && !isWall && routine.memberId !== member.id)) {
       return res.status(403).json({
         success: false,
         error: translate('errors.onlyOwnRoutine')
@@ -8954,14 +9015,15 @@ export function createApp() {
     );
     const completedToday =
       completed.size === (routine.steps?.length || 0);
-    if (completedToday && !isAdult) {
+    const owner = getMember(req.session.familyId, routine.memberId);
+    if (completedToday && !isAdult && !isAdultMember(owner)) {
       queueNotificationChannels(
         req.session.familyId,
         'taskCompleted',
         {
           recipientMemberIds: adultMemberIds(req.session.familyId),
           excludeMemberIds: [member.id],
-          title: translate('push.routineCompletedTitle', { name: member.name }),
+          title: translate('push.routineCompletedTitle', { name: owner?.name || member.name }),
           body: routine.title,
           privateBody:
             translate('push.routineCompletedPrivateBody'),
@@ -8969,7 +9031,7 @@ export function createApp() {
           tag: `routine-complete-${routine.id}-${date}`
         },
         {
-          title: translate('push.routineCompletedTitle', { name: member.name }),
+          title: translate('push.routineCompletedTitle', { name: owner?.name || member.name }),
           message: routine.title,
           priority: 3
         }

@@ -13,6 +13,8 @@
     "weekdays": "De lunes a viernes",
     "weekly": "Cada semana",
     "monthly": "Cada mes",
+    "quarterly": "Cada trimestre",
+    "yearly": "Cada año",
     "custom": "Intervalo personalizado",
     "units": { "days": "días", "weeks": "semanas", "months": "meses" },
     "recurring": "Recurrente"

@@ -31,7 +31,7 @@ import RewardIconPicker from './RewardIconPicker';
 import { taskIsVisibleOnDate } from '../../../shared/taskVisibility.js';
 import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 
-const REPEAT_RULES = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'custom'];
+const REPEAT_RULES = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'quarterly', 'yearly', 'custom'];
 const TASK_CATEGORIES = ['Haushalt', 'Küche', 'Zimmer', 'Schule', 'Haustier', 'Garten'];
 const CUSTOM_CATEGORY = '__custom__';
 

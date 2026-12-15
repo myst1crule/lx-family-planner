@@ -180,7 +180,7 @@ each one receives. LX sends a `POST` with a JSON body:
 Event types: `event.*`, `task.*` (also `task.completed`, `task.reopened`,
 `task.approval_requested`), `shopping_item.*` (also `shopping_item.checked`,
 `shopping_item.unchecked`), `note.*`, `meal.*`, `waste_pickup.*`,
-`school_item.*`, `poll.*` and `notification.created`. Each of them also comes
+`school_item.*`, `poll.*`, `routine.*` (also `routine.completed`) and `notification.created`. Each of them also comes
 as `created`, `updated` and `deleted`. `webhook.test` is sent by the **Test** button.
 
 Not sent: private notes, appointments imported from subscribed or Google
@@ -235,6 +235,7 @@ Entities (prefix `lx_family` by default, configurable):
 | `sensor.lx_family_shopping_list` | items still to buy | `items` |
 | `sensor.lx_family_next_waste_pickup` | date (`date`) | `days_until`, `types`, `titles` |
 | `sensor.lx_family_meals_today` | today's meals | `meals` |
+| `sensor.lx_family_open_routines` | today's unfinished routines | `routines` (title, member, steps) |
 | `sensor.lx_family_<name>_stars` | stars per profile | `role`, `open_tasks` |
 
 Sensors are updated about 3 seconds after a change and every 5 minutes. Home
@@ -459,6 +460,7 @@ automation → Tablet**:
 | Check off tasks (with "who did it?"; children's tasks still wait for approval) | on |
 | Tick off shopping items | on |
 | Add to the shopping list (new items, or put earlier ones back; never remove or edit) | off |
+| Show the family's routines, adults' included (ticking needs "Check off tasks") | off |
 
 The PIN lock checks the PIN of every adult profile and the family password.
 After 5 wrong tries it pauses for a minute. API tokens cannot use it.

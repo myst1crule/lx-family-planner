@@ -13,6 +13,8 @@
     "weekdays": "Maandag tot en met vrijdag",
     "weekly": "Elke week",
     "monthly": "Elke maand",
+    "quarterly": "Elk kwartaal",
+    "yearly": "Elk jaar",
     "custom": "Aangepast interval",
     "units": { "days": "dagen", "weeks": "weken", "months": "maanden" },
     "recurring": "Terugkerend"

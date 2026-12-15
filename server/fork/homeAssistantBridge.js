@@ -21,7 +21,7 @@ import { forkMessage } from './messages.js';
 import { jsonRequest } from './net.js';
 
 export const HA_BRIDGE_PROVIDER = 'fork-ha-bridge';
-const SENSOR_TYPES = new Set(['events', 'tasks', 'shoppingItems', 'trashEvents', 'meals']);
+const SENSOR_TYPES = new Set(['events', 'tasks', 'shoppingItems', 'trashEvents', 'meals', 'dailyRoutines']);
 const PUSH_DEBOUNCE_MS = 3_000;
 export const HA_PERIODIC_PUSH_MS = 5 * 60_000;
 
@@ -113,6 +113,20 @@ export function buildHomeAssistantStates(summary, { prefix = 'lx_family', family
     friendly_name: `${label} meals today`,
     icon: 'mdi:silverware-fork-knife',
     meals: summary.meals
+  });
+  add('open_routines', summary.routines.filter(routine => !routine.completed).length, {
+    friendly_name: `${label} open routines`,
+    icon: 'mdi:playlist-check',
+    unit_of_measurement: 'routines',
+    state_class: 'measurement',
+    routines: summary.routines.slice(0, 50).map(routine => ({
+      title: routine.title,
+      member: routine.member,
+      time_of_day: routine.timeOfDay,
+      steps_done: routine.done,
+      steps_total: routine.total,
+      completed: routine.completed
+    }))
   });
   const usedSlugs = new Set();
   for (const member of summary.members) {

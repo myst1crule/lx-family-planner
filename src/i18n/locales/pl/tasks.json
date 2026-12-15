@@ -13,6 +13,8 @@
     "weekdays": "Od poniedziałku do piątku",
     "weekly": "Co tydzień",
     "monthly": "Co miesiąc",
+    "quarterly": "Co kwartał",
+    "yearly": "Co rok",
     "custom": "Własny odstęp",
     "units": { "days": "dni", "weeks": "tygodnie", "months": "miesiące" },
     "recurring": "Cykliczne"

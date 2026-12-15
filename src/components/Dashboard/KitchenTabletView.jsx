@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlarmClock,
   ArrowUpRight,
   CalendarDays,
   Check,
@@ -9,6 +10,7 @@ import {
   MessageSquare,
   Pin,
   Plus,
+  Refrigerator,
   ShoppingBag,
   SlidersHorizontal,
   Star,
@@ -42,6 +44,8 @@ import OrderedDashboardGrid, {
   DashboardWidget
 } from './OrderedDashboardGrid';
 import HomeAssistantWidget from './HomeAssistantWidget';
+import RoutineTile, { routinesForToday } from '../../fork/daily/RoutineTile'; // fork
+import UseSoonTile, { useGrocyUseSoon } from '../../fork/daily/UseSoonTile'; // fork
 import { useForkTabletView } from '../../fork/tablet/tabletHooks'; // fork
 import {
   DEFAULT_FAMILY_AVATAR,
@@ -74,6 +78,20 @@ const TABLET_WIDGETS = [
     descriptionKey: 'kitchen.widgets.tasks.description',
     icon: CheckSquare,
     color: '#3975b9'
+  },
+  {
+    id: 'routines', // fork
+    labelKey: 'fork:routines.tile.label',
+    descriptionKey: 'fork:routines.tile.tabletDescription',
+    icon: AlarmClock,
+    color: '#b5832a'
+  },
+  {
+    id: 'use-soon', // fork
+    labelKey: 'fork:useSoon.tile.label',
+    descriptionKey: 'fork:useSoon.tile.description',
+    icon: Refrigerator,
+    color: '#4c8a5b'
   },
   {
     id: 'shopping',
@@ -118,6 +136,9 @@ const TABLET_WIDGETS = [
     color: '#2f7c73'
   }
 ];
+
+// fork: tiles that belong to a section with another name
+const MODULE_BY_WIDGET = { routines: 'family-life', 'use-soon': 'meals' };
 
 // Gespeicherte meal.day-Werte sind deutsche Wochentagsnamen (Datenschlüssel).
 const MEAL_PLAN_DAYS = [
@@ -185,7 +206,9 @@ export default function KitchenTabletView() {
     toggleTask,
     completeTaskAs,
     trashEvents,
-    familySettings
+    familySettings,
+    dailyRoutines,
+    toggleRoutineStep
   } = useFamily();
   const { t } = useTranslation('widgets');
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -193,11 +216,16 @@ export default function KitchenTabletView() {
   const [taskForCompletion, setTaskForCompletion] = useState(null);
   const isWall = isWallProfile(activeMember);
   const forkTablet = useForkTabletView(); // fork: per-tablet options and lock
+  // fork: both tiles appear only where there is something to show
+  const hasRoutines = dailyRoutines.length > 0;
+  const useSoon = useGrocyUseSoon();
   const availableWidgets = useMemo(
     () => TABLET_WIDGETS.filter(
       widget =>
+        (widget.id !== 'routines' || hasRoutines) &&
+        (widget.id !== 'use-soon' || useSoon.connected) &&
         (!['family', 'home-assistant'].includes(widget.id)
-          ? canAccessAppView(activeMember, widget.id, familySettings[0]?.disabledModules || [])
+          ? canAccessAppView(activeMember, MODULE_BY_WIDGET[widget.id] || widget.id, familySettings[0]?.disabledModules || [])
           : true) && (widget.id !== 'home-assistant' ||
         (
           homeAssistantIntegration?.connected &&
@@ -215,7 +243,9 @@ export default function KitchenTabletView() {
       homeAssistantIntegration?.selectedEntities?.length,
       t,
       activeMember,
-      familySettings
+      familySettings,
+      hasRoutines,
+      useSoon.connected
     ]
   );
   const dashboardLayout = useDashboardLayout(
@@ -325,6 +355,8 @@ export default function KitchenTabletView() {
     nextTrash?.date,
     todayKey
   );
+
+  const todayRoutines = routinesForToday(dailyRoutines, todayKey);
 
   const openQuickAdd = type => {
     setQuickAddDefaultType(type);
@@ -542,6 +574,35 @@ export default function KitchenTabletView() {
               <span>{t('kitchen.cards.tasks.empty')}</span>
             </div>
           )}
+        </TabletCard>
+
+        <TabletCard
+          widgetId="routines"
+          tab="family-life"
+          icon={AlarmClock}
+          title={t('fork:routines.tile.label')}
+          count={todayRoutines.length}
+          tone="routines"
+          onOpen={setActiveTab}
+        >
+          <RoutineTile
+            routines={todayRoutines}
+            members={members}
+            today={todayKey}
+            onToggle={toggleRoutineStep}
+          />
+        </TabletCard>
+
+        <TabletCard
+          widgetId="use-soon"
+          tab="meals"
+          icon={Refrigerator}
+          title={t('fork:useSoon.tile.label')}
+          count={useSoon.items.length}
+          tone="use-soon"
+          onOpen={setActiveTab}
+        >
+          <UseSoonTile state={useSoon} today={todayKey} onOpenRecipes={() => setActiveTab('meals')} />
         </TabletCard>
 
         <TabletCard

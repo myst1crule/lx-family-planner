@@ -13,6 +13,8 @@
     "weekdays": "Monday to Friday",
     "weekly": "Every week",
     "monthly": "Every month",
+    "quarterly": "Every quarter",
+    "yearly": "Every year",
     "custom": "Custom interval",
     "units": {
       "days": "days",

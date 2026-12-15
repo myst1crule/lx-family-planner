@@ -49,6 +49,7 @@ export const EVENT_GROUPS = [
   'waste_pickup',
   'school_item',
   'poll',
+  'routine',
   'notification'
 ];
 

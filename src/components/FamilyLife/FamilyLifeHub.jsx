@@ -57,6 +57,7 @@ import {
   routineAppliesOn,
   routineStreak
 } from '../../../shared/routineSchedule.js';
+import RoutineSchedule from '../../fork/daily/RoutineSchedule'; // fork
 import { resolveSchoolLesson } from '../../../shared/schoolTimetable.js';
 import SchoolTimetableTemplate from './SchoolTimetableTemplate';
 
@@ -122,46 +123,6 @@ function dateKeyForWeekday(weekday, { next = false } = {}) {
   }
   date.setDate(date.getDate() + offset);
   return localDateKey(date);
-}
-
-// Keeps a local draft so that several days can be tapped in quick succession.
-function RoutineWeekdays({ value, onChange }) {
-  const { t } = useTranslation('familyLife');
-  const saved = normalizeRoutineWeekdays(value);
-  const savedKey = saved.join();
-  const [draft, setDraft] = useState(saved);
-  useEffect(() => setDraft(saved), [savedKey]);
-  const shortNames = getWeekdayNames('short', false);
-  const longNames = getWeekdayNames('long', false);
-
-  const toggle = async day => {
-    const next = normalizeRoutineWeekdays(
-      draft.includes(day)
-        ? draft.filter(entry => entry !== day)
-        : [...draft, day]
-    );
-    setDraft(next);
-    if ((await onChange(next)) === null) setDraft(saved);
-  };
-
-  return (
-    <div className="routine-weekdays" role="group" aria-label={t('routines.weekdays')}>
-      {[1, 2, 3, 4, 5, 6, 0].map(day => {
-        const active = draft.includes(day);
-        return (
-          <button
-            type="button"
-            key={day}
-            className={active ? 'active' : ''}
-            aria-pressed={active}
-            aria-label={longNames[day]}
-            disabled={active && draft.length === 1}
-            onClick={() => toggle(day)}
-          >{shortNames[day]}</button>
-        );
-      })}
-    </div>
-  );
 }
 
 function PanelHeader({ kicker, title, icon: Icon, children }) {
@@ -262,6 +223,8 @@ export default function FamilyLifeHub() {
     timeOfDay: 'morning',
     icon: '☀️',
     weekdays: normalizeRoutineWeekdays(),
+    dateOverrides: {},
+    reminderTime: '',
     steps: t('routines.defaults.steps')
   });
   const [goalForm, setGoalForm] = useState({
@@ -517,9 +480,13 @@ export default function FamilyLifeHub() {
       icon: routineForm.icon,
       timeOfDay: routineForm.timeOfDay,
       weekdays: routineForm.weekdays,
+      dateOverrides: routineForm.dateOverrides,
+      reminderTime: routineForm.reminderTime,
       steps
     });
-    if (created) setRoutineForm(previous => ({ ...previous, title: '' }));
+    if (created) {
+      setRoutineForm(previous => ({ ...previous, title: '', dateOverrides: {}, reminderTime: '' }));
+    }
   };
 
   const createGoal = async event => {
@@ -1021,10 +988,10 @@ export default function FamilyLifeHub() {
                       ))}
                     </div>
                     {isAdult && (
-                      <RoutineWeekdays
-                        value={routine.weekdays}
-                        onChange={weekdays =>
-                          updateFamilyLifeRecord('dailyRoutines', routine.id, { weekdays })
+                      <RoutineSchedule
+                        routine={routine}
+                        onChange={changes =>
+                          updateFamilyLifeRecord('dailyRoutines', routine.id, changes)
                         }
                       />
                     )}
@@ -1080,9 +1047,9 @@ export default function FamilyLifeHub() {
                     >{icon}</button>
                   ))}
                 </div>
-                <RoutineWeekdays
-                  value={routineForm.weekdays}
-                  onChange={weekdays => setRoutineForm(previous => ({ ...previous, weekdays }))}
+                <RoutineSchedule
+                  routine={routineForm}
+                  onChange={changes => setRoutineForm(previous => ({ ...previous, ...changes }))}
                 />
                 <label>
                   <span>{t('routines.workshop.stepsLabel')}</span>

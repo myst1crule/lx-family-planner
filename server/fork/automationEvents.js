@@ -1,6 +1,7 @@
 // Turns low-level record changes into stable, documented automation events
 // for webhooks and Home Assistant events.
 import { randomUUID } from 'node:crypto';
+import { routineProgress } from '../../shared/routineSchedule.js';
 
 export const ENTITY_NAMES = Object.freeze({
   events: 'event',
@@ -10,7 +11,8 @@ export const ENTITY_NAMES = Object.freeze({
   meals: 'meal',
   trashEvents: 'waste_pickup',
   schoolItems: 'school_item',
-  familyPolls: 'poll'
+  familyPolls: 'poll',
+  dailyRoutines: 'routine'
 });
 
 export const AUTOMATION_EVENT_TYPES = Object.freeze([
@@ -43,6 +45,10 @@ export const AUTOMATION_EVENT_TYPES = Object.freeze([
   'poll.created',
   'poll.updated',
   'poll.deleted',
+  'routine.created',
+  'routine.updated',
+  'routine.deleted',
+  'routine.completed',
   'notification.created'
 ]);
 
@@ -112,6 +118,12 @@ function semanticAction(change) {
   if (type === 'shoppingItems') {
     if (!previous.inCart && record.inCart) return 'checked';
     if (previous.inCart && !record.inCart) return 'unchecked';
+  }
+  if (type === 'dailyRoutines') {
+    const completedNow = Object.keys(record.completions || {}).some(date =>
+      routineProgress(record, date).complete && !routineProgress(previous, date).complete
+    );
+    if (completedNow) return 'completed';
   }
   return action;
 }

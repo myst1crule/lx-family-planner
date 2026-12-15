@@ -70,7 +70,6 @@
     },
     "streak_one": "🔥 {{count}} dag op rij",
     "streak_other": "🔥 {{count}} dagen op rij",
-    "weekdays": "Geldt op deze dagen",
     "notToday": "Vandaag niet",
     "deleteAria": "Routine verwijderen",
     "emptyTitle": "Nog geen routine",

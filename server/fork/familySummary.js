@@ -2,6 +2,7 @@
 // Assistant sensors and by GET /api/fork/v1/summary.
 import { expandCalendarEventSeries } from '../../shared/calendarRecurrence.js';
 import { eventAudienceIds } from '../../shared/calendarAudience.js';
+import { routineAppliesOn, routineProgress } from '../../shared/routineSchedule.js';
 import { taskIsVisibleOnDate } from '../../shared/taskVisibility.js';
 
 const MEAL_DAYS = [
@@ -202,6 +203,26 @@ export function buildFamilySummary({
     .filter(meal => (meal.household || 'familie') === 'familie')
     .map(meal => ({ meal: meal.meal || '', recipe: meal.recipe || '' }));
 
+  const routines = (resources.dailyRoutines || [])
+    .filter(routine =>
+      routine.active !== false &&
+      membersById.has(routine.memberId) &&
+      routineAppliesOn(routine, today)
+    )
+    .map(routine => {
+      const { done, total, complete } = routineProgress(routine, today);
+      return {
+        id: routine.id,
+        title: routine.title || '',
+        member: membersById.get(routine.memberId).name,
+        memberId: routine.memberId,
+        timeOfDay: routine.timeOfDay || 'morning',
+        done,
+        total,
+        completed: complete
+      };
+    });
+
   const people = members
     .filter(member => member.role !== 'pet' && !member.isManaged)
     .map(member => ({
@@ -226,6 +247,7 @@ export function buildFamilySummary({
     shopping,
     waste: nextWaste,
     meals,
+    routines,
     members: people
   };
 }

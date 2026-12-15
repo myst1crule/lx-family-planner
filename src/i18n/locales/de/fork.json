@@ -45,6 +45,7 @@
       "waste_pickup": "Müllabfuhr",
       "school_item": "Schule",
       "poll": "Umfragen",
+      "routine": "Routinen",
       "notification": "Benachrichtigungen"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Aufgaben abhaken",
       "checkShopping": "Einkäufe abhaken",
       "addShopping": "Auf die Einkaufsliste setzen",
-      "addEvents": "Termine hinzufügen"
+      "addEvents": "Termine hinzufügen",
+      "showRoutines": "Routinen der Familie zeigen"
     },
     "addShopping": {
       "title": "Auf die Einkaufsliste setzen",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Aufgabe antippen und auswählen, wer sie erledigt hat. Aufgaben von Kindern warten weiterhin auf die Freigabe eines Elternteils.",
         "checkShopping": "Artikel beim Einkaufen oder Auspacken abhaken.",
-        "addShopping": "Neue Artikel hinzufügen und frühere wieder auf die Liste setzen. Entfernen und Bearbeiten bleibt den Profilen der Familie vorbehalten."
+        "addShopping": "Neue Artikel hinzufügen und frühere wieder auf die Liste setzen. Entfernen und Bearbeiten bleibt den Profilen der Familie vorbehalten.",
+        "showRoutines": "Zeigt die heutigen Routinen aller, auch die der Erwachsenen. Abhaken geht, wenn „Aufgaben abhaken“ erlaubt ist."
       },
       "noWallProfile": "Es gibt noch kein Wanddisplay-Profil. Lege ein Familienmitglied mit der Position „Wanddisplay“ an, um eines zu erstellen.",
       "deviceTitle": "Dieses Gerät",
@@ -356,6 +359,31 @@
       "list": "Grocy-Einkaufsliste",
       "linkProducts": "Artikel als Grocy-Produkt anlegen, wenn der Name passt",
       "saved": "Abgleich mit „{{name}}“ läuft."
+    }
+  },
+  "routines": {
+    "weekdays": "Gilt an diesen Tagen",
+    "plan": "Nächste zwei Wochen planen",
+    "planHint": "Tippe auf ein Datum, um die Routine nur für diesen Tag ein- oder auszuschalten.",
+    "planOnlyHint": "Keine festen Wochentage: Die Routine gilt nur an den Tagen, die du hier antippst.",
+    "reminder": "Erinnern, wenn noch offen",
+    "noneToday": "Heute steht keine Routine an.",
+    "tile": {
+      "label": "Routinen heute",
+      "description": "Deine Routinen für heute zum Abhaken",
+      "tabletDescription": "Die Routinen der Familie für heute",
+      "action": "Alle Routinen"
+    }
+  },
+  "useSoon": {
+    "empty": "Nichts läuft in den nächsten Tagen ab.",
+    "today": "Heute aufbrauchen",
+    "until": "Bis {{date}}",
+    "overdue": "Seit {{date}} abgelaufen",
+    "more": "und {{number}} weitere",
+    "tile": {
+      "label": "Bald aufbrauchen",
+      "description": "Was in Grocy bald abläuft, mit passenden Rezepten"
     }
   }
 }

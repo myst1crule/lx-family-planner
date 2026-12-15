@@ -70,7 +70,6 @@
     },
     "streak_one": "🔥 {{count}} día seguido",
     "streak_other": "🔥 {{count}} días seguidos",
-    "weekdays": "Se aplica estos días",
     "notToday": "Hoy no",
     "deleteAria": "Eliminar rutina",
     "emptyTitle": "Todavía no hay rutina",

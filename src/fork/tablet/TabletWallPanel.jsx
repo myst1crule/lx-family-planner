@@ -9,7 +9,7 @@ import { useForkTabletHeader } from './tabletHooks';
 import { setTabletServerState, useTabletSettings } from './tabletStore';
 import './tablet.css';
 
-const WALL_PERMISSIONS = ['checkTasks', 'checkShopping', 'addShopping'];
+const WALL_PERMISSIONS = ['checkTasks', 'checkShopping', 'addShopping', 'showRoutines'];
 
 export default function TabletWallPanel() {
   const { t } = useTranslation('fork');

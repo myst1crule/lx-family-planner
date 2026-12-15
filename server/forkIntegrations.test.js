@@ -304,6 +304,8 @@ const grocy = {
   lists: [{ id: 1, name: 'Shopping list' }, { id: 2, name: 'Baumarkt' }],
   products: [{ id: 5, name: 'Butter' }, { id: 7, name: 'Haferflocken' }],
   items: [],
+  volatile: {},
+  volatileCalls: [],
   nextId: 1
 };
 const grocyMock = await listen(({ req, url, body, send }) => {
@@ -312,6 +314,10 @@ const grocyMock = await listen(({ req, url, body, send }) => {
   if (req.method === 'GET' && route === '/system/info') return send(200, { grocy_version: { Version: '4.5.0' } });
   if (req.method === 'GET' && route === '/objects/shopping_lists') return send(200, grocy.lists);
   if (req.method === 'GET' && route === '/objects/products') return send(200, grocy.products);
+  if (req.method === 'GET' && route === '/stock/volatile') {
+    grocy.volatileCalls.push(url.searchParams.get('due_soon_days'));
+    return send(200, grocy.volatile);
+  }
   if (req.method === 'GET' && route === '/objects/shopping_list') return send(200, grocy.items);
   if (req.method === 'POST' && route === '/objects/shopping_list') {
     const id = grocy.nextId++;
@@ -884,7 +890,7 @@ test('tablet: parents decide what the wall display may change, and the lock chec
     expect: 201
   })).member;
   const before = await api('/api/fork/tablet', { headers: session });
-  assert.deepEqual(before.wall, { checkTasks: true, checkShopping: true, addShopping: false });
+  assert.deepEqual(before.wall, { checkTasks: true, checkShopping: true, addShopping: false, showRoutines: false });
   assert.equal(before.parentPinSet, false);
   await api('/api/members', {
     method: 'POST',
@@ -915,7 +921,7 @@ test('tablet: parents decide what the wall display may change, and the lock chec
   const allowed = await api('/api/fork/tablet', {
     method: 'PUT', headers: session, body: { wall: { addShopping: true } }
   });
-  assert.deepEqual(allowed.wall, { checkTasks: true, checkShopping: true, addShopping: true });
+  assert.deepEqual(allowed.wall, { checkTasks: true, checkShopping: true, addShopping: true, showRoutines: false });
   const created = await api('/api/resources/shoppingItems', {
     method: 'POST', headers: wallSession, body: butter, expect: 201
   });
@@ -1181,4 +1187,159 @@ test('Grocy shopping list syncs both ways and links Grocy products', async () =>
   await api('/api/fork/ha-todo', { method: 'DELETE', headers: session });
   assert.equal((await api('/api/fork/grocy', { headers: session })).grocy.connected, false);
   assert.equal((await api('/api/fork/ha-todo', { headers: session })).haTodo.configured, false);
+});
+
+test('Grocy: food to use soon, with matching recipes', async () => {
+  const grocyModule = await import('./fork/grocy.js');
+  const { recipesUsing } = await import('./fork/recipeMatch.js');
+  assert.deepEqual(grocyModule.useSoonItems(null), []);
+  const recipes = [
+    { id: 'r1', title: 'Omelette', ingredients: ['3 eggs', '50 ml milk'] },
+    { id: 'r2', title: 'Pancakes', ingredients: ['200 ml buttermilk', 'flour'] }
+  ];
+  assert.deepEqual(recipesUsing('Egg', recipes).map(recipe => recipe.id), ['r1']);
+  assert.deepEqual(recipesUsing('Milk 1L', recipes).map(recipe => recipe.id), ['r1']);
+  assert.deepEqual(recipesUsing('12', recipes), []);
+
+  assert.deepEqual(
+    (({ connected, items }) => ({ connected, items }))(
+      await api('/api/fork/grocy/use-soon', { headers: session })
+    ),
+    { connected: false, items: [] }
+  );
+  await api('/api/resources/savedRecipes', {
+    method: 'POST',
+    headers: session,
+    body: { title: 'Tomatensuppe', ingredients: ['500 g Tomaten', 'Salz'], instructions: [] },
+    expect: 201
+  });
+  grocy.volatile = {
+    due_products: [
+      { product_id: 1, amount: 2, best_before_date: '2026-12-18', product: { name: 'Tomate' } },
+      { product_id: 2, amount: 1, best_before_date: '2999-12-31', product: { name: 'Salz' } }
+    ],
+    overdue_products: [{ product_id: 3, amount: '1', best_before_date: '2026-12-12', product: { name: 'Joghurt' } }],
+    expired_products: [],
+    missing_products: [{ id: 9, name: 'Reis' }]
+  };
+  await api('/api/fork/grocy/connect', {
+    method: 'POST', headers: session, body: { url: `${grocyMock.base}/grocy`, apiKey: 'grocy-test-key' }
+  });
+  const soon = await api('/api/fork/grocy/use-soon', { headers: session });
+  assert.equal(soon.connected, true);
+  assert.deepEqual(
+    soon.items.map(item => [item.name, item.date, item.amount, item.recipes.map(recipe => recipe.title)]),
+    [['Joghurt', '2026-12-12', '1', []], ['Tomate', '2026-12-18', '2', ['Tomatensuppe']]]
+  );
+  await api('/api/fork/grocy/use-soon', { headers: session });
+  assert.deepEqual(grocy.volatileCalls, ['5'], 'the answer is cached');
+  await api('/api/fork/grocy', { method: 'DELETE', headers: session });
+  assert.equal((await api('/api/fork/grocy/use-soon', { headers: session })).connected, false);
+});
+
+test('routines: dates, reminders, wall display, sensors and events', async () => {
+  const today = new Date().toLocaleDateString('en-CA');
+  const create = body => api('/api/resources/dailyRoutines', {
+    method: 'POST', headers: session, body, expect: 201
+  });
+  const mine = (await create({
+    memberId: parent.id,
+    title: 'Early shift',
+    weekdays: [],
+    dateOverrides: { [today]: true, nonsense: true },
+    reminderTime: '06:30',
+    steps: [{ id: 'coffee', title: 'Coffee' }, { id: 'keys', title: 'Keys' }]
+  })).record;
+  assert.deepEqual(mine.weekdays, []);
+  assert.deepEqual(mine.dateOverrides, { [today]: true });
+  const off = (await create({
+    memberId: parent.id, title: 'Late shift', weekdays: [], reminderTime: '06:30', steps: [{ id: 'a', title: 'A' }]
+  })).record;
+  await create({ memberId: child.id, title: 'School', steps: [{ id: 'bag', title: 'Bag' }] });
+
+  // Reminder: at its time, once, only for its owner and only on days it applies.
+  const reminders = async () =>
+    (await api('/api/notifications', { headers: session })).notifications.filter(
+      entry => /Early shift|Late shift/.test(entry.title)
+    );
+  const at = time => new Date(`${today}T${time}:00`).getTime();
+  await app.locals.runEventReminderSweep(at('06:29'));
+  assert.equal((await reminders()).length, 0);
+  await app.locals.runEventReminderSweep(at('06:30'));
+  await app.locals.runEventReminderSweep(at('06:31'));
+  const sent = await reminders();
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].title, /Early shift/);
+  assert.match(sent[0].body, /2 of 2/);
+
+  // The wall display sees and ticks routines only when parents allow it.
+  const { members } = await api('/api/bootstrap', { headers: session });
+  const wall = members.find(member => member.role === 'wall');
+  const signIn = async memberId => {
+    const login = await fetch(`${baseUrl}/api/auth/family`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ familyId, password: 'fork-family-4711' })
+    });
+    const headers = { cookie: login.headers.get('set-cookie').split(';')[0] };
+    await api('/api/auth/member', { method: 'POST', headers, body: { memberId } });
+    return headers;
+  };
+  const wallSession = await signIn(wall.id);
+  const childSession = await signIn(child.id);
+  const visible = async headers =>
+    (await api('/api/bootstrap', { headers })).resources.dailyRoutines.map(routine => routine.title).sort();
+  const tick = (headers, stepId, expect = 200) => api(`/api/routines/${mine.id}/toggle`, {
+    method: 'POST', headers, body: { stepId, date: today }, expect
+  });
+  await api('/api/fork/tablet', {
+    method: 'PUT', headers: session, body: { wall: { showRoutines: false, checkTasks: true } }
+  });
+  assert.deepEqual(await visible(wallSession), []);
+  await tick(wallSession, 'coffee', 403);
+  await api('/api/fork/tablet', { method: 'PUT', headers: session, body: { wall: { showRoutines: true } } });
+  assert.deepEqual(await visible(wallSession), ['Early shift', 'Late shift', 'School']);
+  assert.equal(
+    (await api('/api/resources/dailyRoutines', { headers: wallSession })).records.length, 3
+  );
+  await tick(wallSession, 'coffee');
+  await api('/api/fork/tablet', { method: 'PUT', headers: session, body: { wall: { checkTasks: false } } });
+  await tick(wallSession, 'keys', 403);
+  await api(`/api/resources/dailyRoutines/${mine.id}`, {
+    method: 'PATCH', headers: wallSession, body: { title: 'x' }, expect: 403
+  });
+  // Children keep seeing only their own, also in the summary.
+  assert.deepEqual(await visible(childSession), ['School']);
+  await tick(childSession, 'keys', 403);
+  const summaryFor = async headers => (await api('/api/fork/v1/summary', { headers })).summary;
+  assert.deepEqual((await summaryFor(childSession)).routines.map(routine => routine.title), ['School']);
+
+  // Home Assistant: a sensor, and an event once the last step is done.
+  const summary = await summaryFor(session);
+  assert.deepEqual(
+    summary.routines.map(routine => [routine.title, routine.member, routine.done, routine.total]),
+    [['Early shift', 'Alex', 1, 2], ['School', 'Mia', 0, 1]]
+  );
+  const sensor = haModule
+    .buildHomeAssistantStates(summary, { prefix: 'lx_family', familyLabel: 'LX' })
+    .find(entry => entry.entityId === 'sensor.lx_family_open_routines');
+  assert.equal(String(sensor.state), '2');
+  assert.equal(sensor.attributes.routines[0].steps_done, 1);
+  const changes = [];
+  const stop = hub.onRecordChange(change => changes.push(change));
+  await tick(session, 'keys');
+  await waitFor(() => changes.length, { label: 'routine change' });
+  stop();
+  const { automationEventFromRecordChange } = await import('./fork/automationEvents.js');
+  const event = automationEventFromRecordChange(changes[0], { members });
+  assert.equal(event.type, 'routine.completed');
+  assert.equal(event.data.memberName, 'Alex');
+
+  // Done routines are not mentioned again, even at a new reminder time.
+  await api(`/api/resources/dailyRoutines/${mine.id}`, {
+    method: 'PATCH', headers: session, body: { reminderTime: '07:00' }
+  });
+  await app.locals.runEventReminderSweep(at('07:00'));
+  assert.equal((await reminders()).length, 1);
+  assert.ok(off.id);
 });

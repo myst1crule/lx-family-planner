@@ -101,6 +101,15 @@ export function createForkIntegrations({
 
     app.get('/api/fork/v1/summary', requireAuth, (req, res) => {
       const { resources } = getBootstrap(req.session.familyId);
+      // Like everywhere in LX: only adults see other people's routines.
+      const member = getMember(req.session.familyId, req.session.memberId);
+      const adult = ['adult', 'senior'].includes(member?.role) && !member.isManaged;
+      const wall = member?.role === 'wall' && tablet.wallPermissions(req.session.familyId).showRoutines;
+      if (!adult && !wall) {
+        resources.dailyRoutines = (resources.dailyRoutines || []).filter(
+          routine => routine.memberId === member?.id
+        );
+      }
       res.json({
         success: true,
         summary: buildFamilySummary({

@@ -45,6 +45,7 @@
       "waste_pickup": "Waste pickups",
       "school_item": "School",
       "poll": "Polls",
+      "routine": "Routines",
       "notification": "Notifications"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Check off tasks",
       "checkShopping": "Tick off shopping items",
       "addShopping": "Add to the shopping list",
-      "addEvents": "Add events"
+      "addEvents": "Add events",
+      "showRoutines": "Routines van het gezin tonen"
     },
     "addShopping": {
       "title": "Add to the shopping list",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
         "checkShopping": "Tick items off while shopping or unpacking.",
-        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles.",
+        "showRoutines": "Toont de routines van vandaag van iedereen, ook van volwassenen. Afvinken kan als taken afvinken is toegestaan."
       },
       "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
       "deviceTitle": "This device",
@@ -356,6 +359,31 @@
       "list": "Grocy shopping list",
       "linkProducts": "Add items as Grocy products when the name matches",
       "saved": "Syncing with “{{name}}”."
+    }
+  },
+  "routines": {
+    "weekdays": "Geldt op deze dagen",
+    "plan": "De komende twee weken plannen",
+    "planHint": "Tik op een datum om de routine alleen voor die dag aan of uit te zetten.",
+    "planOnlyHint": "Geen vaste weekdagen: de routine geldt alleen op de datums die je hier aantikt.",
+    "reminder": "Herinneren als het niet klaar is om",
+    "noneToday": "Vandaag geen routines.",
+    "tile": {
+      "label": "Routines van vandaag",
+      "description": "Je routines van vandaag om af te vinken",
+      "tabletDescription": "De routines van het gezin voor vandaag",
+      "action": "Alle routines"
+    }
+  },
+  "useSoon": {
+    "empty": "Er verloopt de komende dagen niets.",
+    "today": "Vandaag gebruiken",
+    "until": "Vóór {{date}}",
+    "overdue": "Over datum sinds {{date}}",
+    "more": "en nog {{number}}",
+    "tile": {
+      "label": "Snel gebruiken",
+      "description": "Wat in Grocy bijna verloopt, met recepten"
     }
   }
 }

@@ -13,6 +13,8 @@
     "weekdays": "周一至周五",
     "weekly": "每周",
     "monthly": "每月",
+    "quarterly": "每季度",
+    "yearly": "每年",
     "custom": "自定义间隔",
     "units": {
       "days": "天",

@@ -8,6 +8,11 @@ German version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
 - Fix custom themes: **Preview** and **Save** failed with a `ReferenceError`.
 - Routines for adults, and weekdays for every routine. The days can be changed on the routine at any time; days off do not break a streak.
+- Routines: plan single dates for the next two weeks, get a reminder while steps are open, and tick steps off on the dashboard and tablet.
+- Grocy: a "Use soon" tile shows expiring food with matching recipes.
+- Home Assistant: `sensor.lx_family_open_routines` and `routine.*` events.
+- Chores can repeat every quarter or every year.
+- Dates and weekday names now follow the language in French, Spanish, Italian, Dutch and Polish.
 
 ## [1.22.2] — 2026-11-05
 

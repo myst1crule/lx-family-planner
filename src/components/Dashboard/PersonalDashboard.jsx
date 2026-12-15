@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  AlarmClock,
   ArrowRight,
   Calendar,
   CheckSquare,
@@ -9,6 +10,7 @@ import {
   LayoutDashboard,
   Pin,
   Plus,
+  Refrigerator,
   ShoppingBag,
   Star,
   Trash2,
@@ -45,11 +47,13 @@ import {
   trashGroupIcons,
   trashGroupTitle
 } from '../../../shared/trashSchedule.js';
-import { isChildProfile, isPetProfile } from '../../constants/roles';
+import { canAccessAppView, isChildProfile, isPetProfile } from '../../constants/roles';
 import {
   DEFAULT_FAMILY_AVATAR,
   handleImgError
 } from '../../utils/imageFallback';
+import RoutineTile, { routinesForToday } from '../../fork/daily/RoutineTile'; // fork
+import UseSoonTile, { useGrocyUseSoon } from '../../fork/daily/UseSoonTile'; // fork
 import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 
 // Die ids sind im gespeicherten Layout persistiert – Anzeigetexte kommen
@@ -57,8 +61,10 @@ import { taskCategoryLabel } from '../../fork/categoryLabels'; // fork
 const ADULT_WIDGETS = [
   { id: 'calendar', icon: Calendar, color: '#377d69' },
   { id: 'tasks', icon: CheckSquare, color: '#3975b9' },
+  { id: 'routines', labelKey: 'fork:routines.tile', icon: AlarmClock, color: '#b5832a' }, // fork
   { id: 'meals', icon: UtensilsCrossed, color: '#c26745' },
   { id: 'shopping', icon: ShoppingBag, color: '#8a6a24' },
+  { id: 'use-soon', labelKey: 'fork:useSoon.tile', icon: Refrigerator, color: '#4c8a5b' }, // fork
   { id: 'trash', icon: Trash2, color: '#66736e' },
   { id: 'board', icon: Pin, color: '#a65a3f' },
   { id: 'cloud', icon: Cloud, color: '#177f7b' },
@@ -145,12 +151,25 @@ export default function PersonalDashboard() {
     readOnlyDemo,
     setActiveTab,
     setIsQuickAddOpen,
-    activeHousehold
+    activeHousehold,
+    dailyRoutines,
+    toggleRoutineStep,
+    familySettings
   } = useFamily();
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  // fork: both tiles appear only where there is something to show
+  const disabledModules = familySettings[0]?.disabledModules || [];
+  const myRoutines = dailyRoutines.filter(routine => routine.memberId === activeMember?.id);
+  const showRoutines =
+    myRoutines.length > 0 && canAccessAppView(activeMember, 'family-life', disabledModules);
+  const useSoon = useGrocyUseSoon(
+    !readOnlyDemo && !isChildProfile(activeMember) && !isPetProfile(activeMember)
+  );
   const availableWidgets = useMemo(
     () => ADULT_WIDGETS.filter(
       widget =>
+        (widget.id !== 'routines' || showRoutines) &&
+        (widget.id !== 'use-soon' || useSoon.connected) &&
         (!readOnlyDemo || widget.id !== 'cloud') &&
         (
           widget.id !== 'home-assistant' ||
@@ -162,14 +181,16 @@ export default function PersonalDashboard() {
         )
     ).map(widget => ({
       ...widget,
-      label: t(`personal.widgets.${widget.id}.label`),
-      description: t(`personal.widgets.${widget.id}.description`)
+      label: t(widget.labelKey ? `${widget.labelKey}.label` : `personal.widgets.${widget.id}.label`),
+      description: t(widget.labelKey ? `${widget.labelKey}.description` : `personal.widgets.${widget.id}.description`)
     })),
     [
       homeAssistantIntegration?.connected,
       homeAssistantIntegration?.enabled,
       homeAssistantIntegration?.selectedEntities?.length,
       readOnlyDemo,
+      showRoutines,
+      useSoon.connected,
       t
     ]
   );
@@ -293,6 +314,8 @@ export default function PersonalDashboard() {
     nextTrash?.date,
     todayKey
   );
+
+  const todayRoutines = routinesForToday(myRoutines, todayKey);
 
   if (isChildProfile(activeMember)) return <ChildDashboard />;
   if (isPetProfile(activeMember)) return <PetDashboard />;
@@ -448,6 +471,36 @@ export default function PersonalDashboard() {
               ))}
             </div>
           )}
+        </DashboardWidget>
+
+        <DashboardWidget
+          widgetId="routines"
+          className="card adult-dashboard-widget is-clickable"
+          onClick={event => openWidgetFromBackground(event, () => setActiveTab('family-life'))}
+        >
+          <DashboardCardHeader
+            action={() => setActiveTab('family-life')}
+            actionLabel={t('fork:routines.tile.action')}
+            count={todayRoutines.length}
+            icon={AlarmClock}
+            title={t('fork:routines.tile.label')}
+          />
+          <RoutineTile routines={todayRoutines} today={todayKey} onToggle={toggleRoutineStep} />
+        </DashboardWidget>
+
+        <DashboardWidget
+          widgetId="use-soon"
+          className="card adult-dashboard-widget"
+        >
+          <DashboardCardHeader
+            action={() => setActiveTab('meals')}
+            actionLabel={t('personal.widgets.meals.action')}
+            count={useSoon.items.length}
+            icon={Refrigerator}
+            title={t('fork:useSoon.tile.label')}
+            tone="var(--success)"
+          />
+          <UseSoonTile state={useSoon} today={todayKey} onOpenRecipes={() => setActiveTab('meals')} />
         </DashboardWidget>
 
         <DashboardWidget

@@ -45,6 +45,7 @@
       "waste_pickup": "Waste pickups",
       "school_item": "School",
       "poll": "Polls",
+      "routine": "Rutyny",
       "notification": "Notifications"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Check off tasks",
       "checkShopping": "Tick off shopping items",
       "addShopping": "Add to the shopping list",
-      "addEvents": "Add events"
+      "addEvents": "Add events",
+      "showRoutines": "Pokaż rutyny rodziny"
     },
     "addShopping": {
       "title": "Add to the shopping list",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
         "checkShopping": "Tick items off while shopping or unpacking.",
-        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles.",
+        "showRoutines": "Pokazuje dzisiejsze rutyny wszystkich, także dorosłych. Można je odhaczać, gdy dozwolone jest odhaczanie zadań."
       },
       "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
       "deviceTitle": "This device",
@@ -356,6 +359,31 @@
       "list": "Grocy shopping list",
       "linkProducts": "Add items as Grocy products when the name matches",
       "saved": "Syncing with “{{name}}”."
+    }
+  },
+  "routines": {
+    "weekdays": "Obowiązuje w te dni",
+    "plan": "Zaplanuj najbliższe dwa tygodnie",
+    "planHint": "Dotknij daty, aby włączyć lub wyłączyć rutynę tylko w tym dniu.",
+    "planOnlyHint": "Brak stałych dni: rutyna obowiązuje tylko w datach wybranych tutaj.",
+    "reminder": "Przypomnij, jeśli nieukończona do",
+    "noneToday": "Dziś nie ma rutyn.",
+    "tile": {
+      "label": "Dzisiejsze rutyny",
+      "description": "Twoje dzisiejsze rutyny do odhaczenia",
+      "tabletDescription": "Rutyny rodziny na dziś",
+      "action": "Wszystkie rutyny"
+    }
+  },
+  "useSoon": {
+    "empty": "W najbliższych dniach nic się nie przeterminuje.",
+    "today": "Zużyj dziś",
+    "until": "Do {{date}}",
+    "overdue": "Po terminie od {{date}}",
+    "more": "i jeszcze {{number}}",
+    "tile": {
+      "label": "Zużyj wkrótce",
+      "description": "Co w Grocy wkrótce się przeterminuje, z przepisami"
     }
   }
 }

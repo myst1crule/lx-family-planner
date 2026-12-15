@@ -45,6 +45,7 @@
       "waste_pickup": "Waste pickups",
       "school_item": "School",
       "poll": "Polls",
+      "routine": "Routines",
       "notification": "Notifications"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Check off tasks",
       "checkShopping": "Tick off shopping items",
       "addShopping": "Add to the shopping list",
-      "addEvents": "Add events"
+      "addEvents": "Add events",
+      "showRoutines": "Show the family's routines"
     },
     "addShopping": {
       "title": "Add to the shopping list",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
         "checkShopping": "Tick items off while shopping or unpacking.",
-        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles.",
+        "showRoutines": "Shows everyone's routines for today, adults' included. Steps can be ticked off when “Check off tasks” is allowed."
       },
       "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
       "deviceTitle": "This device",
@@ -356,6 +359,31 @@
       "list": "Grocy shopping list",
       "linkProducts": "Add items as Grocy products when the name matches",
       "saved": "Syncing with “{{name}}”."
+    }
+  },
+  "routines": {
+    "weekdays": "Applies on these days",
+    "plan": "Plan the next two weeks",
+    "planHint": "Tap a date to switch the routine on or off for that day only.",
+    "planOnlyHint": "No fixed weekdays: the routine applies only on the dates you tap here.",
+    "reminder": "Remind me if not done by",
+    "noneToday": "No routines today.",
+    "tile": {
+      "label": "Today's routines",
+      "description": "Your routines for today, ready to tick off",
+      "tabletDescription": "The family's routines for today",
+      "action": "All routines"
+    }
+  },
+  "useSoon": {
+    "empty": "Nothing expires in the next few days.",
+    "today": "Use today",
+    "until": "By {{date}}",
+    "overdue": "Past its date since {{date}}",
+    "more": "and {{number}} more",
+    "tile": {
+      "label": "Use soon",
+      "description": "Food expiring soon in Grocy, with matching recipes"
     }
   }
 }

@@ -45,6 +45,7 @@
       "waste_pickup": "Waste pickups",
       "school_item": "School",
       "poll": "Polls",
+      "routine": "Routine",
       "notification": "Notifications"
     }
   },
@@ -284,7 +285,8 @@
       "checkTasks": "Check off tasks",
       "checkShopping": "Tick off shopping items",
       "addShopping": "Add to the shopping list",
-      "addEvents": "Add events"
+      "addEvents": "Add events",
+      "showRoutines": "Mostra le routine della famiglia"
     },
     "addShopping": {
       "title": "Add to the shopping list",
@@ -312,7 +314,8 @@
       "hints": {
         "checkTasks": "Tap a task and choose who did it. Children's tasks still wait for a parent's approval.",
         "checkShopping": "Tick items off while shopping or unpacking.",
-        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles."
+        "addShopping": "Add new items and put earlier ones back on the list. Removing and editing items stays with the family's own profiles.",
+        "showRoutines": "Mostra le routine di oggi di tutti, adulti compresi. Si possono spuntare se è consentito spuntare le attività."
       },
       "noWallProfile": "There is no wall-display profile yet. Add a family member with the position “Wall display” to create one.",
       "deviceTitle": "This device",
@@ -356,6 +359,31 @@
       "list": "Grocy shopping list",
       "linkProducts": "Add items as Grocy products when the name matches",
       "saved": "Syncing with “{{name}}”."
+    }
+  },
+  "routines": {
+    "weekdays": "Valida in questi giorni",
+    "plan": "Pianifica le prossime due settimane",
+    "planHint": "Tocca una data per attivare o disattivare la routine solo per quel giorno.",
+    "planOnlyHint": "Nessun giorno fisso: la routine vale solo nelle date che tocchi qui.",
+    "reminder": "Ricorda se non completata entro",
+    "noneToday": "Nessuna routine oggi.",
+    "tile": {
+      "label": "Routine di oggi",
+      "description": "Le tue routine di oggi da spuntare",
+      "tabletDescription": "Le routine della famiglia per oggi",
+      "action": "Tutte le routine"
+    }
+  },
+  "useSoon": {
+    "empty": "Nulla scade nei prossimi giorni.",
+    "today": "Da usare oggi",
+    "until": "Entro {{date}}",
+    "overdue": "Scaduto da {{date}}",
+    "more": "e altri {{number}}",
+    "tile": {
+      "label": "Da usare presto",
+      "description": "Ciò che scade presto in Grocy, con ricette"
     }
   }
 }
